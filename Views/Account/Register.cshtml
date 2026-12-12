@@ -1,0 +1,83 @@
+﻿@model TechVault.DTOs.RegisterDTO
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<section class="py-5">
+    <div class="container-xxl">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="gz-panel p-4 p-lg-5">
+                    <div class="mb-4">
+                        <span class="gz-badge gz-badge-new mb-2">NEW MEMBER</span>
+                        <h1 class="h3 fw-extrabold mb-1">Create TechVault Account</h1>
+                        <p class="small text-muted mb-0">Unlock instant license keys, secure software downloads, and hardware order tracking.</p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Register" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 small"></div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label asp-for="FullName" class="form-label small fw-semibold">Full Name</label>
+                                <input asp-for="FullName" class="form-control" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label asp-for="Username" class="form-label small fw-semibold">Username</label>
+                                <input asp-for="Username" class="form-control" />
+                                <span asp-validation-for="Username" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label small fw-semibold">Email Address</label>
+                                <input asp-for="Email" class="form-control" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label asp-for="Password" class="form-label small fw-semibold">Password</label>
+                                <div class="input-group">
+                                    <input asp-for="Password" id="regPasswordInput" class="form-control" />
+                                    <button type="button" class="btn btn-outline-secondary" data-gz-toggle-pw="regPasswordInput" aria-label="Show or hide password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label asp-for="ConfirmPassword" class="form-label small fw-semibold">Confirm Password</label>
+                                <div class="input-group">
+                                    <input asp-for="ConfirmPassword" id="regConfirmPasswordInput" class="form-control" />
+                                    <button type="button" class="btn btn-outline-secondary" data-gz-toggle-pw="regConfirmPasswordInput" aria-label="Show or hide confirm password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label asp-for="DateOfBirth" class="form-label small fw-semibold">Date of Birth</label>
+                                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label asp-for="Phone" class="form-label small fw-semibold">Phone (Optional)</label>
+                                <input asp-for="Phone" class="form-control" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-gz-primary w-100 py-2 mt-4">Create Account</button>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top text-center small text-muted">
+                        Already registered? <a asp-controller="Account" asp-action="Login" class="fw-bold">Sign in here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

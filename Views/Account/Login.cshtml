@@ -1,0 +1,59 @@
+﻿@model TechVault.DTOs.LoginDTO
+@{
+    ViewData["Title"] = "Sign In";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString();
+}
+
+<section class="py-5">
+    <div class="container-xxl">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-7 col-lg-5">
+                <div class="gz-panel p-4 p-lg-5">
+                    <div class="mb-4">
+                        <span class="gz-badge gz-badge-digital mb-2">TECHVAULT ACCOUNT</span>
+                        <h1 class="h3 fw-extrabold mb-1">Welcome Back</h1>
+                        <p class="small text-muted mb-0">Sign in to access your Digital Vault, tracked orders, and saved wishlist.</p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 small"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="UsernameOrEmail" class="form-label small fw-semibold">Username or Email</label>
+                            <input asp-for="UsernameOrEmail" class="form-control" autocomplete="username" placeholder="username or name@example.com" />
+                            <span asp-validation-for="UsernameOrEmail" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label small fw-semibold">Password</label>
+                            <div class="input-group">
+                                <input asp-for="Password" id="loginPasswordInput" class="form-control" autocomplete="current-password" />
+                                <button type="button" class="btn btn-outline-secondary" data-gz-toggle-pw="loginPasswordInput" aria-label="Show or hide password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label small">Keep me signed in</label>
+                        </div>
+
+                        <button type="submit" class="btn-gz-primary w-100 py-2">Sign In</button>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top text-center small text-muted">
+                        New to TechVault?
+                        <a asp-controller="Account" asp-action="Register" class="fw-bold">Create an account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

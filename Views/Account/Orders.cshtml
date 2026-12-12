@@ -1,0 +1,81 @@
+﻿@model List<TechVault.DTOs.OrderDTO>
+@{
+    ViewData["Title"] = "Order History";
+}
+
+<section class="gz-page-banner">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Order History</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-extrabold mb-0">My Order History</h1>
+        </div>
+        <a asp-controller="Account" asp-action="DigitalLibrary" class="btn-gz-primary">Open Digital Vault</a>
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container-xxl">
+        @if (!Model.Any())
+        {
+            <div class="gz-panel p-5 text-center mx-auto" style="max-width: 520px;">
+                <i class="bi bi-receipt fs-1 text-muted d-block mb-3"></i>
+                <h5 class="fw-bold">No orders yet</h5>
+                <p class="small text-muted mb-4">Your physical hardware shipments and digital vault purchases will appear here.</p>
+                <a asp-controller="Catalog" asp-action="Index" class="btn-gz-primary">Start Shopping</a>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-4">
+                @foreach (var order in Model)
+                {
+                    <div class="gz-panel p-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom pb-3 mb-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-extrabold font-mono">@order.OrderNumber</span>
+                                    <span class="gz-badge gz-badge-digital">@order.Status</span>
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    Placed @order.OrderDate.ToString("MMM dd, yyyy HH:mm") UTC &bull; @order.PaymentMethod (@order.PaymentStatus)
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="small text-muted">Total Paid</div>
+                                <div class="fs-5 fw-extrabold tabular-nums">BDT @order.TotalAmount.ToString("N2")</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            @foreach (var item in order.Items)
+                            {
+                                <div class="col-12 col-md-6">
+                                    <div class="p-3 border rounded d-flex justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="fw-bold small">@item.ProductNameSnapshot</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">
+                                                Qty: @item.Quantity &times; BDT @item.UnitPrice.ToString("N2") &bull; @item.FulfillmentStatus
+                                            </div>
+                                        </div>
+                                        <span class="fw-bold small tabular-nums">BDT @item.LineTotal.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mt-3 pt-3 border-top d-flex justify-content-end gap-2">
+                            <a asp-controller="Checkout" asp-action="Confirmation" asp-route-id="@order.OrderId" class="btn-gz-outline py-1 px-3">
+                                View Receipt &amp; Keys
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,135 @@
+﻿@model TechVault.Models.DigitalLibraryViewModel
+@{
+    ViewData["Title"] = "Digital Key & Download Vault";
+}
+
+<section class="gz-page-banner">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Digital Vault</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-extrabold mb-0">Digital Key &amp; Download Vault</h1>
+        </div>
+        <a asp-controller="Catalog" asp-action="Digital" class="btn-gz-primary">Browse Digital Catalog</a>
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container-xxl">
+        <!-- License Keys -->
+        <div class="mb-5">
+            <div class="gz-section-head">
+                <h2 class="gz-section-title"><i class="bi bi-key text-primary me-2"></i>Assigned License Keys (@Model.LicenseKeys.Count)</h2>
+            </div>
+
+            @if (!Model.LicenseKeys.Any())
+            {
+                <div class="gz-panel p-4 text-muted small">
+                    You have not purchased any license-key products yet.
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var entry in Model.LicenseKeys)
+                    {
+                        <div class="col-12 col-lg-6">
+                            <div class="gz-panel p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                    <div>
+                                        <span class="gz-badge gz-badge-digital mb-2">@(entry.Platform ?? "Software Key")</span>
+                                        <h5 class="fw-bold mb-1">@entry.ProductName</h5>
+                                        <div class="small text-muted">
+                                            Order <code class="gz-sku">@entry.OrderNumber</code> &bull; @(entry.RegionLock ?? "Global")
+                                        </div>
+                                    </div>
+                                    <span class="small text-muted">@entry.OrderDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2">
+                                    @for (int i = 0; i < entry.Keys.Count; i++)
+                                    {
+                                        var inputId = $"libkey_{entry.OrderItemId}_{i}";
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" id="@inputId" class="form-control font-mono fw-bold" value="@entry.Keys[i]" readonly />
+                                            <button type="button" class="btn btn-primary" onclick="copyLibraryKey('@inputId', this)">
+                                                <i class="bi bi-clipboard"></i> Copy
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Digital Downloads -->
+        <div>
+            <div class="gz-section-head">
+                <h2 class="gz-section-title"><i class="bi bi-cloud-arrow-down text-primary me-2"></i>Downloadable Packages (@Model.Downloads.Count)</h2>
+            </div>
+
+            @if (!Model.Downloads.Any())
+            {
+                <div class="gz-panel p-4 text-muted small">
+                    You do not have any downloadable digital packages yet.
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var dl in Model.Downloads)
+                    {
+                        <div class="col-12 col-md-6">
+                            <div class="gz-panel p-4 h-100 d-flex flex-column justify-content-between">
+                                <div class="mb-3">
+                                    <span class="gz-badge gz-badge-new mb-2">@(dl.FileFormat ?? "PACKAGE")</span>
+                                    <h5 class="fw-bold mb-1">@dl.ProductName</h5>
+                                    <div class="small text-muted">
+                                        Order <code class="gz-sku">@dl.OrderNumber</code>
+                                        @if (dl.FileSizeMB.HasValue)
+                                        {
+                                            <span>&bull; @dl.FileSizeMB.Value.ToString("N1") MB</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+                                    <span class="small text-muted">
+                                        Remaining: <strong>@dl.RemainingDownloads</strong> / @dl.MaxDownloadCount
+                                    </span>
+                                    <a asp-controller="Account"
+                                       asp-action="Download"
+                                       asp-route-token="@dl.DownloadToken"
+                                       class="btn-gz-primary py-1 px-3 @(dl.RemainingDownloads <= 0 ? "disabled" : "")">
+                                        <i class="bi bi-download"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function copyLibraryKey(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            navigator.clipboard.writeText(el.value).then(function () {
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check2"></i> Copied';
+                setTimeout(() => { btn.innerHTML = orig; }, 1600);
+            });
+        }
+    </script>
+}

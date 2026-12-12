@@ -1,0 +1,43 @@
+﻿@model List<TechVault.DTOs.ProductListDTO>
+@{
+    ViewData["Title"] = "Saved Wishlist";
+    ViewBag.IsWishlistPage = true;
+}
+
+<section class="gz-page-banner">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Saved Wishlist</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-extrabold mb-0">My Saved Wishlist (@Model.Count)</h1>
+        </div>
+        <a asp-controller="Catalog" asp-action="Index" class="btn-gz-outline">Browse Catalog</a>
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container-xxl">
+        @if (!Model.Any())
+        {
+            <div class="gz-panel p-5 text-center mx-auto" style="max-width: 520px;">
+                <i class="bi bi-heart fs-1 text-muted d-block mb-3"></i>
+                <h5 class="fw-bold">Your wishlist is empty</h5>
+                <p class="small text-muted mb-4">Click the heart icon on any Gizmos product card to bookmark hardware or digital keys here.</p>
+                <a asp-controller="Catalog" asp-action="Index" class="btn-gz-primary">Explore Storefront</a>
+            </div>
+        }
+        else
+        {
+            <div class="gz-grid-4">
+                @foreach (var product in Model)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,19 @@
+﻿@model TechVault.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "System Error";
+}
+
+<section class="py-5">
+    <div class="container-xxl">
+        <div class="gz-panel p-5 text-center mx-auto" style="max-width: 620px;">
+            <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3 d-block"></i>
+            <h1 class="h3 fw-extrabold mb-2">Something went wrong</h1>
+            <p class="text-muted mb-4">An unexpected error occurred while processing your request.</p>
+            @if (Model?.ShowRequestId == true)
+            {
+                <p class="small text-muted mb-4">Request ID: <code class="gz-sku">@Model.RequestId</code></p>
+            }
+            <a asp-controller="Home" asp-action="Index" class="btn-gz-primary">Back to Home</a>
+        </div>
+    </div>
+</section>

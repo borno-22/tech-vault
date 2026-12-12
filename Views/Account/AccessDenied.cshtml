@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="py-5">
+    <div class="container-xxl">
+        <div class="gz-panel p-5 text-center mx-auto" style="max-width: 540px;">
+            <i class="bi bi-shield-lock fs-1 text-danger d-block mb-3"></i>
+            <h1 class="h3 fw-extrabold mb-2">Access Denied</h1>
+            <p class="text-muted small mb-4">Your account does not have permission to view this restricted area.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-controller="Home" asp-action="Index" class="btn-gz-primary">Return Home</a>
+                <a asp-controller="Account" asp-action="Login" class="btn-gz-outline">Switch Account</a>
+            </div>
+        </div>
+    </div>
+</section>
