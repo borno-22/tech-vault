@@ -1,0 +1,18 @@
+# Build outputs & IDE files
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+artifacts/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
