@@ -1,0 +1,159 @@
+﻿@model TechVault.DTOs.CheckoutDTO
+@{
+    ViewData["Title"] = "Checkout";
+    var cart = ViewBag.Cart as TechVault.DTOs.CartSummaryDTO ?? new TechVault.DTOs.CartSummaryDTO();
+}
+
+<section class="gz-page-banner">
+    <div class="container-xxl">
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Cart" asp-action="Index">Cart</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-extrabold mb-0">Secure Hybrid Checkout</h1>
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container-xxl">
+        <form asp-controller="Checkout" asp-action="PlaceOrder" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ContainsPhysicalItems" />
+            <input type="hidden" asp-for="CouponCode" />
+
+            <div class="row g-4 align-items-start">
+                <div class="col-12 col-lg-7">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0"></div>
+
+                    @if (Model.ContainsPhysicalItems)
+                    {
+                        <div class="gz-panel p-4 mb-4">
+                            <h5 class="fw-bold border-bottom pb-3 mb-3">
+                                <i class="bi bi-truck text-primary me-2"></i>Shipping Information
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label asp-for="ShippingFullName" class="form-label small fw-semibold">Recipient Full Name</label>
+                                    <input asp-for="ShippingFullName" class="form-control" placeholder="Jane Doe" />
+                                    <span asp-validation-for="ShippingFullName" class="text-danger small"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="ShippingAddress" class="form-label small fw-semibold">Street Address</label>
+                                    <input asp-for="ShippingAddress" class="form-control" placeholder="House / Street / Suite" />
+                                    <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                                </div>
+                                <div class="col-12 col-md-5">
+                                    <label asp-for="ShippingCity" class="form-label small fw-semibold">City</label>
+                                    <input asp-for="ShippingCity" class="form-control" />
+                                    <span asp-validation-for="ShippingCity" class="text-danger small"></span>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label asp-for="ShippingPostalCode" class="form-label small fw-semibold">Postal Code</label>
+                                    <input asp-for="ShippingPostalCode" class="form-control" />
+                                    <span asp-validation-for="ShippingPostalCode" class="text-danger small"></span>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label asp-for="ShippingPhone" class="form-label small fw-semibold">Phone</label>
+                                    <input asp-for="ShippingPhone" class="form-control" />
+                                    <span asp-validation-for="ShippingPhone" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="gz-panel p-4 mb-4 border-primary">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-lightning-charge-fill fs-3 text-primary"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">100% Instant Digital Delivery</h6>
+                                    <p class="small text-muted mb-0">No physical shipping address needed. Keys and downloads unlock immediately after confirmation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="gz-panel p-4">
+                        <h5 class="fw-bold border-bottom pb-3 mb-3">
+                            <i class="bi bi-credit-card text-primary me-2"></i>Payment Method
+                        </h5>
+                        <div class="d-flex flex-column gap-2">
+                            <label class="gz-panel p-3 d-flex align-items-center gap-3 cursor-pointer">
+                                <input class="form-check-input mt-0" type="radio" asp-for="PaymentMethod" value="Card / bKash (Simulated)" checked />
+                                <div>
+                                    <div class="fw-bold small">Card / Mobile Wallet (Instant Simulated Settlement)</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Authorizes immediately so digital keys &amp; downloads unlock right away.</div>
+                                </div>
+                            </label>
+                            <label class="gz-panel p-3 d-flex align-items-center gap-3 cursor-pointer">
+                                <input class="form-check-input mt-0" type="radio" asp-for="PaymentMethod" value="Credit / Debit Card" />
+                                <div>
+                                    <div class="fw-bold small">Visa / Mastercard / Amex</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Encrypted gateway authorization.</div>
+                                </div>
+                            </label>
+                        </div>
+                        <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Order Review -->
+                <div class="col-12 col-lg-5">
+                    <div class="gz-panel p-4 sticky-top" style="top: 135px;">
+                        <h5 class="fw-bold border-bottom pb-3 mb-3">Order Summary</h5>
+                        <div class="d-flex flex-column gap-2 mb-3 pb-3 border-bottom">
+                            @foreach (var item in cart.Items)
+                            {
+                                <div class="d-flex justify-content-between align-items-center small">
+                                    <div class="text-truncate pe-2">
+                                        <span class="fw-semibold">@item.Name</span>
+                                        <span class="text-muted">&times;@item.Quantity</span>
+                                    </div>
+                                    <span class="fw-bold tabular-nums">BDT @item.LineTotal.ToString("N2")</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 small mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Subtotal</span>
+                                <span class="tabular-nums">BDT @cart.SubTotal.ToString("N2")</span>
+                            </div>
+                            @if (cart.DiscountAmount > 0)
+                            {
+                                <div class="d-flex justify-content-between text-success">
+                                    <span>Coupon (@cart.CouponCode)</span>
+                                    <span class="tabular-nums">-BDT @cart.DiscountAmount.ToString("N2")</span>
+                                </div>
+                            }
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Shipping</span>
+                                <span class="tabular-nums">BDT @cart.EstimatedShipping.ToString("N2")</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Tax</span>
+                                <span class="tabular-nums">BDT @cart.TaxAmount.ToString("N2")</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-baseline mb-4">
+                            <span class="fw-bold">Total Due</span>
+                            <span class="fs-3 fw-extrabold tabular-nums">BDT @cart.GrandTotal.ToString("N2")</span>
+                        </div>
+
+                        <button type="submit" class="btn-gz-primary w-100 py-3">
+                            <i class="bi bi-lock-fill"></i> Complete Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

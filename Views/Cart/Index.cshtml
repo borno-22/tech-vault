@@ -1,0 +1,235 @@
+﻿@model TechVault.DTOs.CartSummaryDTO
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<section class="gz-page-banner">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-extrabold mb-0">Your Shopping Cart</h1>
+        </div>
+        @if (Model.Items.Any())
+        {
+            <form asp-controller="Cart" asp-action="Clear" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i>Clear Cart
+                </button>
+            </form>
+        }
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container-xxl">
+        @if (!Model.Items.Any())
+        {
+            <div class="gz-panel p-5 text-center mx-auto" style="max-width: 560px;">
+                <i class="bi bi-cart-x fs-1 text-muted d-block mb-3"></i>
+                <h4 class="fw-bold mb-2">Your cart is empty</h4>
+                <p class="text-muted small mb-4">Add physical hardware or instant digital license keys to get started.</p>
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a asp-controller="Catalog" asp-action="Hardware" class="btn-gz-primary">Browse Hardware</a>
+                    <a asp-controller="Catalog" asp-action="Digital" class="btn-gz-outline">Browse Digital Keys</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4 align-items-start">
+                <div class="col-12 col-lg-8">
+                    @if (Model.PhysicalItems.Any())
+                    {
+                        <div class="gz-panel p-4 mb-4">
+                            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                                <h5 class="fw-bold mb-0"><i class="bi bi-box-seam text-primary me-2"></i>Physical Hardware (@Model.PhysicalItems.Count)</h5>
+                                <span class="badge bg-primary bg-opacity-10 text-primary">Tracked Delivery</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead>
+                                        <tr class="small text-muted text-uppercase">
+                                            <th>Product</th>
+                                            <th class="text-end">Unit</th>
+                                            <th class="text-center">Qty</th>
+                                            <th class="text-end">Total</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.PhysicalItems)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="gz-compact-thumb" style="width: 60px; height: 60px;">
+                                                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/placeholder-tech.svg" : item.ImageUrl)" alt="@item.Name" />
+                                                        </div>
+                                                        <div>
+                                                            <a asp-controller="Catalog" asp-action="ProductById" asp-route-id="@item.ProductId" class="fw-bold d-block" style="color: var(--gz-text);">@item.Name</a>
+                                                            @if (item.WarrantyMonths.HasValue)
+                                                            {
+                                                                <span class="small text-muted">@item.WarrantyMonths mo. warranty</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="text-end tabular-nums">BDT @item.UnitPrice.ToString("N2")</td>
+                                                <td class="text-center">
+                                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-inline-flex align-items-center gap-1">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="@(item.AvailableStock ?? 99)" class="form-control form-control-sm text-center" style="width: 64px;" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Update quantity"><i class="bi bi-arrow-repeat"></i></button>
+                                                    </form>
+                                                </td>
+                                                <td class="text-end fw-bold tabular-nums">BDT @item.LineTotal.ToString("N2")</td>
+                                                <td class="text-end">
+                                                    <form asp-controller="Cart" asp-action="Remove" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                                        <button type="submit" class="btn btn-sm btn-link text-danger p-1" title="Remove"><i class="bi bi-x-lg"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.DigitalItems.Any())
+                    {
+                        <div class="gz-panel p-4">
+                            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                                <h5 class="fw-bold mb-0"><i class="bi bi-lightning-charge text-primary me-2"></i>Instant Digital Keys &amp; Software (@Model.DigitalItems.Count)</h5>
+                                <span class="badge bg-info bg-opacity-10 text-info">BDT 0.00 Shipping</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead>
+                                        <tr class="small text-muted text-uppercase">
+                                            <th>Digital Asset</th>
+                                            <th class="text-end">Unit</th>
+                                            <th class="text-center">Qty</th>
+                                            <th class="text-end">Total</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.DigitalItems)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="gz-compact-thumb" style="width: 60px; height: 60px;">
+                                                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/placeholder-tech.svg" : item.ImageUrl)" alt="@item.Name" />
+                                                        </div>
+                                                        <div>
+                                                            <a asp-controller="Catalog" asp-action="ProductById" asp-route-id="@item.ProductId" class="fw-bold d-block" style="color: var(--gz-text);">@item.Name</a>
+                                                            <span class="gz-badge gz-badge-digital">
+                                                                @(item.ProductType == ProductType.DigitalKey ? (item.Platform ?? "License Key") : (item.FileFormat ?? "Download"))
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="text-end tabular-nums">BDT @item.UnitPrice.ToString("N2")</td>
+                                                <td class="text-center">
+                                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-inline-flex align-items-center gap-1">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="@(item.AvailableStock ?? 20)" class="form-control form-control-sm text-center" style="width: 64px;" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Update quantity"><i class="bi bi-arrow-repeat"></i></button>
+                                                    </form>
+                                                </td>
+                                                <td class="text-end fw-bold tabular-nums">BDT @item.LineTotal.ToString("N2")</td>
+                                                <td class="text-end">
+                                                    <form asp-controller="Cart" asp-action="Remove" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                                        <button type="submit" class="btn btn-sm btn-link text-danger p-1" title="Remove"><i class="bi bi-x-lg"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Summary & Coupon Card -->
+                <div class="col-12 col-lg-4">
+                    <div class="gz-panel p-4 sticky-top" style="top: 135px;">
+                        <h5 class="fw-bold border-bottom pb-3 mb-3">Order Summary</h5>
+
+                        <div class="mb-3 pb-3 border-bottom">
+                            @if (!string.IsNullOrWhiteSpace(Model.CouponCode))
+                            {
+                                <div class="d-flex align-items-center justify-content-between p-2 rounded bg-success bg-opacity-10">
+                                    <span class="small fw-bold text-success"><i class="bi bi-ticket-perforated me-1"></i>@Model.CouponCode applied</span>
+                                    <form asp-controller="Cart" asp-action="RemoveCoupon" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0 small">Remove</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="Cart" asp-action="ApplyCoupon" method="post" class="input-group input-group-sm">
+                                    @Html.AntiForgeryToken()
+                                    <input type="text" name="couponCode" class="form-control" placeholder="Promo code (e.g. TECH10)" />
+                                    <button type="submit" class="btn btn-primary fw-bold">Apply</button>
+                                </form>
+                            }
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 small mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Subtotal (@Model.TotalItemCount items)</span>
+                                <span class="fw-semibold tabular-nums">BDT @Model.SubTotal.ToString("N2")</span>
+                            </div>
+                            @if (Model.DiscountAmount > 0)
+                            {
+                                <div class="d-flex justify-content-between text-success">
+                                    <span>Discount</span>
+                                    <span class="fw-semibold tabular-nums">-BDT @Model.DiscountAmount.ToString("N2")</span>
+                                </div>
+                            }
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Estimated Shipping</span>
+                                <span class="fw-semibold tabular-nums">
+                                    @(Model.ContainsPhysicalItems ? $"BDT {Model.EstimatedShipping:N2}" : "BDT 0.00 (Digital)")
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Estimated Tax</span>
+                                <span class="fw-semibold tabular-nums">BDT @Model.TaxAmount.ToString("N2")</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-baseline mb-4">
+                            <span class="fw-bold">Grand Total</span>
+                            <span class="fs-4 fw-extrabold tabular-nums">BDT @Model.GrandTotal.ToString("N2")</span>
+                        </div>
+
+                        <a asp-controller="Checkout" asp-action="Index" class="btn-gz-primary w-100 py-2">
+                            Proceed to Checkout <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a asp-controller="Catalog" asp-action="Index" class="btn-gz-outline w-100 py-2 mt-2">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
