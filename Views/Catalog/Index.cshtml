@@ -1,0 +1,241 @@
+﻿@model TechVault.Models.CatalogViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+    string listAction = Model.SectionMode switch
+    {
+        "hardware" => "Hardware",
+        "digital" => "Digital",
+        _ => "Index"
+    };
+}
+
+<!-- Gizmos Page Banner -->
+<section class="gz-page-banner">
+    <div class="container-xxl d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.PageTitle</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-extrabold mb-1" style="letter-spacing: -0.02em;">@Model.PageTitle</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.PageSubtitle))
+            {
+                <p class="small text-muted mb-0">@Model.PageSubtitle</p>
+            }
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 fw-bold">
+                @Model.TotalCount Product@(Model.TotalCount == 1 ? "" : "s") Found
+            </span>
+        </div>
+    </div>
+</section>
+
+<!-- Gizmos Horizontal Category Icon Strip Filter -->
+@if (Model.CategoryGroups.Any())
+{
+    <div class="gz-cat-strip-wrap">
+        <div class="container-xxl">
+            <div class="gz-cat-strip">
+                <a asp-controller="Catalog" asp-action="@listAction"
+                   class="gz-cat-strip-item @(string.IsNullOrWhiteSpace(Model.CategorySlug) ? "active" : "")">
+                    <i class="bi bi-grid"></i>
+                    <span>All Categories</span>
+                </a>
+                @foreach (var grp in Model.CategoryGroups)
+                {
+                    <a asp-controller="Catalog"
+                       asp-action="@(grp.IsDigital ? "Digital" : "Hardware")"
+                       asp-route-categorySlug="@grp.Slug"
+                       class="gz-cat-strip-item @(string.Equals(Model.CategorySlug, grp.Slug, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <i class="bi @(grp.IsDigital ? "bi-key" : "bi-cpu")"></i>
+                        <span>@grp.Name</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<section class="py-4">
+    <div class="container-xxl">
+        <div class="row g-4">
+            <!-- Gizmos Vertical Filter Sidebar -->
+            <aside class="col-12 col-lg-3">
+                <form asp-controller="Catalog" asp-action="@listAction" method="get" class="d-flex flex-column gap-3">
+                    <div class="gz-sidebar-box">
+                        <h6 class="fw-bold text-uppercase small mb-3" style="letter-spacing: 0.06em;">Search &amp; Filters</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Keyword</label>
+                            <input type="text"
+                                   name="keyword"
+                                   value="@Model.Keyword"
+                                   class="form-control form-control-sm"
+                                   placeholder="CPU, GPU, SKU, Key..." />
+                        </div>
+
+                        @if (Model.SectionMode != "hardware")
+                        {
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Delivery Type</label>
+                                <select name="productType" class="form-select form-select-sm">
+                                    <option value="">@(Model.SectionMode == "digital" ? "All Digital Types" : "All Types")</option>
+                                    @if (Model.SectionMode != "digital")
+                                    {
+                                        <option value="Physical" selected="@(Model.ProductTypeFilter == ProductType.Physical)">Physical Hardware</option>
+                                    }
+                                    <option value="DigitalKey" selected="@(Model.ProductTypeFilter == ProductType.DigitalKey)">Digital License Keys</option>
+                                    <option value="DigitalDownload" selected="@(Model.ProductTypeFilter == ProductType.DigitalDownload)">Digital Downloads</option>
+                                </select>
+                            </div>
+                        }
+
+                        @if (Model.AvailableBrands.Any())
+                        {
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Brand</label>
+                                <select name="brand" class="form-select form-select-sm">
+                                    <option value="">All Brands</option>
+                                    @foreach (var b in Model.AvailableBrands)
+                                    {
+                                        <option value="@b" selected="@(string.Equals(Model.Brand, b, StringComparison.OrdinalIgnoreCase))">@b</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Price Range (BDT)</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" step="0.01" min="0" name="minPrice" value="@Model.MinPrice" class="form-control form-control-sm" placeholder="Min" />
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" step="0.01" min="0" name="maxPrice" value="@Model.MaxPrice" class="form-control form-control-sm" placeholder="Max" />
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CategorySlug))
+                        {
+                            <input type="hidden" name="categorySlug" value="@Model.CategorySlug" />
+                        }
+                        <input type="hidden" name="sortBy" value="@Model.SortBy" />
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn-gz-primary w-100">Apply Filters</button>
+                            <a asp-controller="Catalog" asp-action="@listAction" class="btn btn-sm btn-outline-secondary">Reset Filters</a>
+                        </div>
+                    </div>
+
+                    <!-- Category Tree -->
+                    @if (Model.CategoryGroups.Any())
+                    {
+                        <div class="gz-sidebar-box">
+                            <h6 class="fw-bold text-uppercase small mb-3" style="letter-spacing: 0.06em;">Categories</h6>
+                            <div class="d-flex flex-column gap-2">
+                                @foreach (var grp in Model.CategoryGroups)
+                                {
+                                    <div>
+                                        <a asp-controller="Catalog"
+                                           asp-action="@(grp.IsDigital ? "Digital" : "Hardware")"
+                                           asp-route-categorySlug="@grp.Slug"
+                                           class="small fw-bold d-block @(string.Equals(Model.CategorySlug, grp.Slug, StringComparison.OrdinalIgnoreCase) ? "text-primary" : "")"
+                                           style="@(string.Equals(Model.CategorySlug, grp.Slug, StringComparison.OrdinalIgnoreCase) ? "" : "color: var(--gz-text);")">
+                                            @grp.Name
+                                        </a>
+                                        @if (grp.SubCategories != null && grp.SubCategories.Any())
+                                        {
+                                            <div class="ps-2 mt-1 d-flex flex-column gap-1 border-start">
+                                                @foreach (var sub in grp.SubCategories)
+                                                {
+                                                    <a asp-controller="Catalog"
+                                                       asp-action="@(grp.IsDigital ? "Digital" : "Hardware")"
+                                                       asp-route-categorySlug="@sub.Slug"
+                                                       class="small @(string.Equals(Model.CategorySlug, sub.Slug, StringComparison.OrdinalIgnoreCase) ? "fw-bold text-primary" : "text-muted")">
+                                                        @sub.Name
+                                                    </a>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </form>
+            </aside>
+
+            <!-- Product Results Column -->
+            <div class="col-12 col-lg-9">
+                <!-- Horizontal Quick-Sort Toolbar -->
+                <div class="gz-panel px-3 py-2 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="small text-muted">
+                        Showing page <strong>@Model.Page</strong> of <strong>@Math.Max(1, Model.TotalPages)</strong>
+                    </div>
+                    <form asp-controller="Catalog" asp-action="@listAction" method="get" class="d-flex align-items-center gap-2">
+                        @if (!string.IsNullOrWhiteSpace(Model.CategorySlug)) { <input type="hidden" name="categorySlug" value="@Model.CategorySlug" /> }
+                        @if (Model.ProductTypeFilter.HasValue && Model.SectionMode != "hardware") { <input type="hidden" name="productType" value="@Model.ProductTypeFilter" /> }
+                        @if (!string.IsNullOrWhiteSpace(Model.Brand)) { <input type="hidden" name="brand" value="@Model.Brand" /> }
+                        @if (Model.MinPrice.HasValue) { <input type="hidden" name="minPrice" value="@Model.MinPrice" /> }
+                        @if (Model.MaxPrice.HasValue) { <input type="hidden" name="maxPrice" value="@Model.MaxPrice" /> }
+                        @if (!string.IsNullOrWhiteSpace(Model.Keyword)) { <input type="hidden" name="keyword" value="@Model.Keyword" /> }
+                        <label class="small text-muted fw-semibold mb-0">Sort:</label>
+                        <select name="sortBy" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                            <option value="featured" selected="@(Model.SortBy == "featured")">Featured</option>
+                            <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                            <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+                            <option value="newest" selected="@(Model.SortBy == "newest")">Newest Arrivals</option>
+                        </select>
+                    </form>
+                </div>
+
+                @if (Model.Products.Any())
+                {
+                    <div class="gz-grid-3">
+                        @foreach (var product in Model.Products)
+                        {
+                            <partial name="_ProductCard" model="product" />
+                        }
+                    </div>
+
+                    @if (Model.TotalPages > 1)
+                    {
+                        <nav class="mt-4 d-flex justify-content-center" aria-label="Catalog pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                                        <a class="page-link"
+                                           asp-controller="Catalog"
+                                           asp-action="@listAction"
+                                           asp-route-categorySlug="@Model.CategorySlug"
+                                           asp-route-productType="@Model.ProductTypeFilter"
+                                           asp-route-brand="@Model.Brand"
+                                           asp-route-minPrice="@Model.MinPrice"
+                                           asp-route-maxPrice="@Model.MaxPrice"
+                                           asp-route-keyword="@Model.Keyword"
+                                           asp-route-sortBy="@Model.SortBy"
+                                           asp-route-page="@i">@i</a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <div class="gz-panel p-5 text-center">
+                        <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+                        <h5 class="fw-bold">No matching products found</h5>
+                        <p class="text-muted small mb-3">Try clearing some filters or browsing all hardware and digital keys.</p>
+                        <a asp-controller="Catalog" asp-action="Index" class="btn-gz-primary">View All Products</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

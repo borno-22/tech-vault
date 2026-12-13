@@ -1,0 +1,24 @@
+﻿@model List<TechVault.DTOs.ProductSpecDTO>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive border rounded">
+        <table class="gz-spec-table mb-0">
+            <tbody>
+                @foreach (var spec in Model.OrderBy(s => s.DisplayOrder))
+                {
+                    <tr>
+                        <th>@spec.SpecKey</th>
+                        <td>@spec.SpecValue</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="p-3 border rounded text-muted small">
+        Detailed technical specifications will be published soon.
+    </div>
+}

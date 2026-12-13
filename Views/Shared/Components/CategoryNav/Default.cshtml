@@ -1,0 +1,40 @@
+﻿@model List<TechVault.DTOs.CategoryDTO>
+@{
+    bool isDigital = ViewBag.IsDigital is bool b && b;
+    string actionName = isDigital ? "Digital" : "Hardware";
+}
+
+@if (Model.Any())
+{
+    <div class="row g-3">
+        @foreach (var group in Model)
+        {
+            <div class="col-12 col-sm-6">
+                <a asp-controller="Catalog"
+                   asp-action="@actionName"
+                   asp-route-categorySlug="@group.Slug"
+                   class="d-block fw-bold small text-uppercase mb-1"
+                   style="letter-spacing: 0.05em; color: var(--gz-text);">
+                    @group.Name
+                </a>
+                @if (group.SubCategories != null && group.SubCategories.Any())
+                {
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                        @foreach (var sub in group.SubCategories)
+                        {
+                            <li>
+                                <a asp-controller="Catalog"
+                                   asp-action="@actionName"
+                                   asp-route-categorySlug="@sub.Slug"
+                                   class="small"
+                                   style="color: var(--gz-text-secondary);">
+                                    @sub.Name
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </div>
+}

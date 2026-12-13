@@ -1,0 +1,600 @@
+﻿@model TechVault.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Hardware & Digital Vault";
+    bool isDark = Context.Request.Cookies["TechVault.Theme"] == "dark";
+    var spotlightHero = Model.FeaturedShowcase.FirstOrDefault() ?? Model.TopRatedProducts.FirstOrDefault();
+    var secondaryHero = Model.FeaturedDigital.FirstOrDefault() ?? Model.FeaturedPhysical.LastOrDefault();
+    var sidePromoItem = Model.FeaturedDigital.Skip(1).FirstOrDefault() ?? Model.FeaturedDigital.FirstOrDefault();
+    var allGroups = Model.PhysicalGroups.Concat(Model.DigitalGroups).ToList();
+
+    string GetCategoryIcon(string slug) => slug.ToLowerInvariant() switch
+    {
+        var s when s.Contains("cpu") || s.Contains("processor") => "bi-cpu",
+        var s when s.Contains("gpu") || s.Contains("graphic") => "bi-gpu-card",
+        var s when s.Contains("memory") || s.Contains("storage") || s.Contains("ram") || s.Contains("ssd") => "bi-device-hdd",
+        var s when s.Contains("periph") || s.Contains("gear") || s.Contains("keyboard") => "bi-keyboard",
+        var s when s.Contains("os") || s.Contains("office") || s.Contains("key") => "bi-key",
+        var s when s.Contains("sec") || s.Contains("vpn") => "bi-shield-check",
+        var s when s.Contains("dev") || s.Contains("cloud") || s.Contains("tool") => "bi-terminal",
+        _ => "bi-box-seam"
+    };
+}
+
+@if (isDark)
+{
+    <!-- ================================================================
+         GIZMOS HOME 5 DARK MODE LAYOUT
+         ================================================================ -->
+    <section class="pt-3 pb-2">
+        <div class="container-xxl">
+            <div class="gz-hero-stage gz-hero-stage-dark" data-tv-carousel>
+                <div class="gz-carousel-slide is-active" data-tv-slide>
+                    <div style="max-width: 500px;">
+                        <div class="text-uppercase small fw-bold text-primary mb-2" style="letter-spacing: 0.14em;">
+                            TECHVAULT STUDIO SERIES
+                        </div>
+                        <h1 class="display-5 fw-extrabold text-white mb-3" style="letter-spacing: -0.03em; line-height: 1.08;">
+                            @(spotlightHero?.Name ?? "Next-Gen Hardware & Keys")
+                        </h1>
+                        <p class="text-secondary mb-4">
+                            @(spotlightHero?.ShortDescription ?? "Precision desktop hardware paired with instant verified software licenses.")
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 align-items-center">
+                            @if (spotlightHero != null)
+                            {
+                                <a asp-controller="Catalog"
+                                   asp-action="Details"
+                                   asp-route-categorySlug="@spotlightHero.CategorySlug"
+                                   asp-route-id="@spotlightHero.ProductId"
+                                   class="btn-gz-primary">
+                                    SHOP NOW <i class="bi bi-chevron-right"></i>
+                                </a>
+                                <span class="text-white fw-bold fs-5 tabular-nums">From ৳@spotlightHero.EffectivePrice.ToString("N0")</span>
+                            }
+                            else
+                            {
+                                <a asp-controller="Catalog" asp-action="Index" class="btn-gz-primary">
+                                    SHOP NOW <i class="bi bi-chevron-right"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="text-center flex-shrink-0">
+                        <img src="@(spotlightHero?.ImageUrl ?? "/images/products/gpu-rtx.svg")"
+                             alt="@(spotlightHero?.Name ?? "Featured Hardware")"
+                             style="max-height: 330px; max-width: 440px; object-fit: contain; filter: drop-shadow(0 28px 40px rgba(0,0,0,0.85));" />
+                    </div>
+                </div>
+
+                <div class="gz-carousel-slide" data-tv-slide>
+                    <div style="max-width: 500px;">
+                        <div class="text-uppercase small fw-bold text-info mb-2" style="letter-spacing: 0.14em;">
+                            INSTANT LICENSE VAULT
+                        </div>
+                        <h2 class="display-5 fw-extrabold text-white mb-3" style="letter-spacing: -0.03em; line-height: 1.08;">
+                            @(secondaryHero?.Name ?? "Zero-Wait Digital Keys & Software")
+                        </h2>
+                        <p class="text-secondary mb-4">
+                            @(secondaryHero?.ShortDescription ?? "Automated license key assignment delivered straight to your account vault after checkout.")
+                        </p>
+                        <a asp-controller="Catalog" asp-action="Digital" class="btn-gz-primary">
+                            EXPLORE KEYS <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                    <div class="text-center flex-shrink-0">
+                        <img src="@(secondaryHero?.ImageUrl ?? "/images/products/dig-win11.svg")"
+                             alt="Digital License Vault"
+                             style="max-height: 310px; max-width: 420px; object-fit: contain; filter: drop-shadow(0 28px 40px rgba(0,0,0,0.85));" />
+                    </div>
+                </div>
+
+                <button type="button" class="gz-carousel-arrow prev" data-tv-prev aria-label="Previous slide"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="gz-carousel-arrow next" data-tv-next aria-label="Next slide"><i class="bi bi-chevron-right"></i></button>
+                <div class="gz-carousel-dots">
+                    <button type="button" class="gz-carousel-dot is-active" data-tv-dot aria-label="Slide 1"></button>
+                    <button type="button" class="gz-carousel-dot" data-tv-dot aria-label="Slide 2"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Horizontal Category Icon Strip -->
+    <div class="gz-cat-strip-wrap">
+        <div class="container-xxl">
+            <div class="gz-cat-strip">
+                @foreach (var grp in allGroups)
+                {
+                    <a asp-controller="Catalog"
+                       asp-action="@(grp.IsDigital ? "Digital" : "Hardware")"
+                       asp-route-categorySlug="@grp.Slug"
+                       class="gz-cat-strip-item">
+                        <i class="bi @GetCategoryIcon(grp.Slug)"></i>
+                        <span>@grp.Name</span>
+                    </a>
+                }
+                <a asp-controller="Catalog" asp-action="Index" class="gz-cat-strip-item">
+                    <i class="bi bi-grid"></i>
+                    <span>All Catalog (@(Model.TotalPhysicalProducts + Model.TotalDigitalProducts))</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Rated Products (5-col Dark Grid) -->
+    <section class="gz-section">
+        <div class="container-xxl">
+            <div class="gz-section-head">
+                <h2 class="gz-section-title">Top Rated Products</h2>
+                <a asp-controller="Catalog" asp-action="Hardware" class="gz-text-cta">
+                    View All Hardware <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+            <div class="gz-grid-5">
+                @foreach (var item in Model.TopRatedProducts)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- 2-Column Dark Promo Bento Cards -->
+    <section class="gz-section-sm">
+        <div class="container-xxl">
+            <div class="gz-grid-2">
+                <div class="gz-promo-banner-lg">
+                    <div>
+                        <span class="gz-badge gz-badge-new mb-2">HARDWARE</span>
+                        <h3 class="fw-bold text-white mb-1">Build-Ready Components</h3>
+                        <p class="small text-secondary mb-3">@Model.TotalPhysicalProducts tracked SKUs with manufacturer warranty</p>
+                        <div class="text-muted text-uppercase" style="font-size: 0.68rem;">STARTING AT</div>
+                        <div class="fs-3 fw-extrabold text-white tabular-nums mb-3">৳@(Model.FeaturedPhysical.FirstOrDefault()?.EffectivePrice.ToString("N0") ?? "1,250")</div>
+                        <a asp-controller="Catalog" asp-action="Hardware" class="gz-text-cta text-white">
+                            SHOP HARDWARE <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                    <img src="@(Model.FeaturedPhysical.FirstOrDefault()?.ImageUrl ?? "/images/products/cpu-ryzen.svg")"
+                         alt="Hardware"
+                         style="width: 170px; height: 150px; object-fit: contain;" />
+                </div>
+
+                <div class="gz-promo-banner-lg">
+                    <div>
+                        <span class="gz-badge gz-badge-sale mb-2">INSTANT KEYS</span>
+                        <h3 class="fw-bold text-white mb-1">Verified Digital Vault</h3>
+                        <p class="small text-secondary mb-3">@Model.TotalDigitalProducts instant license keys &amp; software downloads</p>
+                        <div class="text-muted text-uppercase" style="font-size: 0.68rem;">ZERO SHIPPING COST</div>
+                        <div class="fs-3 fw-extrabold text-white tabular-nums mb-3">৳@(Model.FeaturedDigital.FirstOrDefault()?.EffectivePrice.ToString("N0") ?? "2,400")</div>
+                        <a asp-controller="Catalog" asp-action="Digital" class="gz-text-cta text-white">
+                            EXPLORE DIGITAL <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                    <img src="@(sidePromoItem?.ImageUrl ?? "/images/products/dig-office.svg")"
+                         alt="Digital"
+                         style="width: 170px; height: 150px; object-fit: contain;" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Strip (6-col Dark Grid) -->
+    <section class="gz-section">
+        <div class="container-xxl">
+            <div class="gz-section-head">
+                <h2 class="gz-section-title">Featured Products</h2>
+                <a asp-controller="Catalog" asp-action="Index" class="gz-text-cta">
+                    Explore Full Catalog <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+            <div class="gz-grid-6">
+                @foreach (var item in Model.FeaturedShowcase)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Secondary Dark Wide Banner -->
+    <section class="gz-section-sm">
+        <div class="container-xxl">
+            <div class="gz-wide-showcase">
+                <div>
+                    <div class="small text-uppercase fw-bold text-primary mb-2" style="letter-spacing: 0.12em;">DIGITAL + PHYSICAL UNIFIED</div>
+                    <h2 class="display-6 fw-extrabold text-white mb-3">Upgrade Your Rig &amp; Software Stack in One Checkout</h2>
+                    <p class="text-secondary mb-4">
+                        Combine shipped PC hardware with instant license keys and downloadable dev toolkits in a single encrypted order.
+                    </p>
+                    <a asp-controller="Catalog" asp-action="Index" class="btn-gz-primary">
+                        SHOP NOW <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+                <div class="text-center">
+                    <img src="@(secondaryHero?.ImageUrl ?? "/images/products/per-mouse.svg")"
+                         alt="Upgrade Rig"
+                         style="max-height: 260px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <!-- ================================================================
+         GIZMOS LIGHT MODE LAYOUT (Home 4 & Home 10 Inspired)
+         ================================================================ -->
+
+    <!-- Horizontal Category Icon Strip -->
+    <div class="gz-cat-strip-wrap">
+        <div class="container-xxl">
+            <div class="gz-cat-strip">
+                @foreach (var grp in allGroups)
+                {
+                    <a asp-controller="Catalog"
+                       asp-action="@(grp.IsDigital ? "Digital" : "Hardware")"
+                       asp-route-categorySlug="@grp.Slug"
+                       class="gz-cat-strip-item">
+                        <i class="bi @GetCategoryIcon(grp.Slug)"></i>
+                        <span>@grp.Name</span>
+                    </a>
+                }
+                <a asp-controller="Catalog" asp-action="Index" class="gz-cat-strip-item">
+                    <i class="bi bi-grid"></i>
+                    <span>All Products (@(Model.TotalPhysicalProducts + Model.TotalDigitalProducts))</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Split Hero Grid (Main Slider + Cobalt Side Card) -->
+    <section class="pt-4 pb-3">
+        <div class="container-xxl">
+            <div class="gz-hero-light-grid">
+                <div class="gz-hero-stage gz-hero-stage-light" data-tv-carousel>
+                    <div class="gz-carousel-slide is-active" data-tv-slide>
+                        <div style="max-width: 440px;">
+                            <span class="badge bg-dark text-white mb-2 px-2 py-1" style="font-size: 0.68rem; letter-spacing: 0.08em;">NEW SEASON HARDWARE</span>
+                            <h1 class="display-5 fw-extrabold mb-3" style="color: #111114; letter-spacing: -0.03em; line-height: 1.08;">
+                                Pro Gear,<br />Discounts &amp; More
+                            </h1>
+                            <p class="mb-4 fw-medium" style="color: rgba(17, 17, 20, 0.78);">
+                                Flagship processors, RTX graphics cards, and verified digital keys — shipped fast or delivered instantly.
+                            </p>
+                            <a asp-controller="Catalog" asp-action="Index" class="btn-gz-primary">
+                                SHOP NOW <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
+                        <div class="text-center flex-shrink-0">
+                            <img src="@(spotlightHero?.ImageUrl ?? "/images/products/gpu-rtx.svg")"
+                                 alt="@(spotlightHero?.Name ?? "Featured Hardware")"
+                                 style="max-height: 290px; max-width: 360px; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.18));" />
+                        </div>
+                    </div>
+
+                    <div class="gz-carousel-slide" data-tv-slide>
+                        <div style="max-width: 440px;">
+                            <span class="badge bg-primary text-white mb-2 px-2 py-1" style="font-size: 0.68rem; letter-spacing: 0.08em;">INSTANT KEY POOL</span>
+                            <h2 class="display-5 fw-extrabold mb-3" style="color: #111114; letter-spacing: -0.03em; line-height: 1.08;">
+                                Verified OS &amp; Dev Licenses
+                            </h2>
+                            <p class="mb-4 fw-medium" style="color: rgba(17, 17, 20, 0.78);">
+                                Immediate key reveal in your Digital Vault with zero shipping fees and lifetime access.
+                            </p>
+                            <a asp-controller="Catalog" asp-action="Digital" class="btn-gz-primary">
+                                BROWSE DIGITAL <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
+                        <div class="text-center flex-shrink-0">
+                            <img src="@(secondaryHero?.ImageUrl ?? "/images/products/dig-win11.svg")"
+                                 alt="Digital Keys"
+                                 style="max-height: 280px; max-width: 340px; object-fit: contain;" />
+                        </div>
+                    </div>
+
+                    <button type="button" class="gz-carousel-arrow prev" data-tv-prev aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+                    <button type="button" class="gz-carousel-arrow next" data-tv-next aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+                    <div class="gz-carousel-dots">
+                        <button type="button" class="gz-carousel-dot is-active" data-tv-dot aria-label="Slide 1"></button>
+                        <button type="button" class="gz-carousel-dot" data-tv-dot aria-label="Slide 2"></button>
+                    </div>
+                </div>
+
+                <!-- Cobalt Right Featured Tile -->
+                <div class="gz-hero-side-cobalt">
+                    <div>
+                        <div class="small text-uppercase fw-bold opacity-75 mb-1" style="letter-spacing: 0.08em;">INSTANT DELIVERY</div>
+                        <h3 class="fw-bold text-white mb-2">@(sidePromoItem?.Name ?? "Digital Software & Keys")</h3>
+                        <a asp-controller="Catalog" asp-action="Digital" class="gz-text-cta text-white mt-1">
+                            SHOP NOW <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                    <div class="text-center pt-3">
+                        <img src="@(sidePromoItem?.ImageUrl ?? "/images/products/dig-office.svg")"
+                             alt="Digital Spotlight" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Column Quick Category Promo Cards -->
+            <div class="gz-grid-4 mt-3">
+                @foreach (var grp in allGroups.Take(4))
+                {
+                    var sampleImg = grp.IsDigital
+                        ? (Model.FeaturedDigital.FirstOrDefault()?.ImageUrl ?? "/images/products/dig-win11.svg")
+                        : (Model.FeaturedPhysical.FirstOrDefault()?.ImageUrl ?? "/images/products/cpu-ryzen.svg");
+                    <a asp-controller="Catalog"
+                       asp-action="@(grp.IsDigital ? "Digital" : "Hardware")"
+                       asp-route-categorySlug="@grp.Slug"
+                       class="gz-promo-mini text-decoration-none">
+                        <div>
+                            <div class="fw-bold mb-2" style="color: var(--gz-text); font-size: 0.95rem;">@grp.Name</div>
+                            <span class="gz-text-cta">SHOP NOW <i class="bi bi-chevron-right"></i></span>
+                        </div>
+                        <img src="@sampleImg" alt="@grp.Name" />
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products (5-col Light Grid) -->
+    <section class="gz-section">
+        <div class="container-xxl">
+            <div class="gz-section-head">
+                <h2 class="gz-section-title">Featured Products</h2>
+                <a asp-controller="Catalog" asp-action="Index" class="gz-text-cta">
+                    View All <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+            <div class="gz-grid-5">
+                @foreach (var item in Model.TopRatedProducts)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Wide Mid-Page Hardware Showcase -->
+    <section class="gz-section-sm">
+        <div class="container-xxl">
+            <div class="gz-wide-showcase">
+                <div>
+                    <div class="small text-uppercase fw-bold text-primary mb-2" style="letter-spacing: 0.1em;">PRO WORKSTATION PICK</div>
+                    <h2 class="display-6 fw-extrabold mb-2" style="color: var(--gz-text);">@(spotlightHero?.Name ?? "High-Performance Hardware")</h2>
+                    <div class="text-muted small mb-1 font-mono">@(spotlightHero?.SKU ?? "TV-PRO-SERIES")</div>
+                    <div class="small text-uppercase text-muted mt-3">STARTING AT</div>
+                    <div class="fs-2 fw-extrabold tabular-nums mb-4" style="color: var(--gz-text);">৳@(spotlightHero?.EffectivePrice.ToString("N0") ?? "52,500")</div>
+                    <a asp-controller="Catalog" asp-action="Hardware" class="btn-gz-primary">
+                        SHOP HARDWARE <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+                <div class="text-center">
+                    <img src="@(spotlightHero?.ImageUrl ?? "/images/products/gpu-rtx.svg")"
+                         alt="Workstation Showcase"
+                         style="max-height: 270px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bento Top Rated Products (2 Left + Center Highlight Banner + 2 Right) -->
+    <section class="gz-section">
+        <div class="container-xxl">
+            <div class="gz-section-head">
+                <h2 class="gz-section-title">Top Rated Products</h2>
+                <a asp-controller="Catalog" asp-action="Digital" class="gz-text-cta">
+                    Explore Digital Vault <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+            <div class="gz-bento-top-rated">
+                <div class="gz-bento-subgrid">
+                    @foreach (var item in Model.FeaturedPhysical.Take(2))
+                    {
+                        <partial name="_ProductCard" model="item" />
+                    }
+                </div>
+
+                <div class="gz-bento-center-promo">
+                    <div>
+                        <span class="badge bg-dark text-white mb-2">LIMITED OFFER</span>
+                        <h3 class="fw-extrabold mb-2">Instant Digital Keys</h3>
+                        <p class="small opacity-75 mb-3">OS Licenses, Office Suites &amp; Pro Security delivered to your library immediately.</p>
+                        <div class="small text-uppercase fw-bold opacity-75">STARTING AT</div>
+                        <div class="fs-2 fw-extrabold tabular-nums">৳@(Model.FeaturedDigital.FirstOrDefault()?.EffectivePrice.ToString("N0") ?? "2,400")</div>
+                    </div>
+                    <div class="my-3">
+                        <img src="@(Model.FeaturedDigital.FirstOrDefault()?.ImageUrl ?? "/images/products/dig-win11.svg")"
+                             alt="Digital Highlight"
+                             style="max-height: 170px; max-width: 100%; object-fit: contain;" />
+                    </div>
+                    <a asp-controller="Catalog" asp-action="Digital" class="btn-gz-primary w-100">
+                        SHOP KEYS <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+
+                <div class="gz-bento-subgrid">
+                    @foreach (var item in Model.FeaturedDigital.Take(2))
+                    {
+                        <partial name="_ProductCard" model="item" />
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ================================================================
+     SHARED GIZMOS LOWER SECTIONS (Both Light & Home 5 Dark)
+     ================================================================ -->
+
+<!-- Filterable Trending Products Tabs -->
+<section class="gz-section" data-gz-tabs>
+    <div class="container-xxl">
+        <div class="gz-section-head">
+            <h2 class="gz-section-title">Trending Products</h2>
+            <div class="gz-tabs-bar">
+                <button type="button" class="gz-tab-btn is-active" data-gz-tab="all">Show All</button>
+                <button type="button" class="gz-tab-btn" data-gz-tab="physical">Physical Hardware</button>
+                <button type="button" class="gz-tab-btn" data-gz-tab="keys">License Keys</button>
+                <button type="button" class="gz-tab-btn" data-gz-tab="downloads">Digital Downloads</button>
+            </div>
+        </div>
+
+        <div class="gz-tab-pane is-active" data-gz-pane="all">
+            <div class="gz-grid-5">
+                @foreach (var item in Model.TrendingAll)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+
+        <div class="gz-tab-pane" data-gz-pane="physical">
+            <div class="gz-grid-5">
+                @foreach (var item in Model.TrendingPhysical)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+
+        <div class="gz-tab-pane" data-gz-pane="keys">
+            <div class="gz-grid-5">
+                @foreach (var item in Model.TrendingDigitalKeys)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+
+        <div class="gz-tab-pane" data-gz-pane="downloads">
+            <div class="gz-grid-5">
+                @foreach (var item in Model.TrendingDownloads)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Partner / Hardware Brand Logo Strip -->
+@if (Model.TopBrands.Any())
+{
+    <section class="gz-section-sm">
+        <div class="container-xxl">
+            <div class="gz-brand-strip">
+                @foreach (var brand in Model.TopBrands)
+                {
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-brand="@brand" class="gz-brand-chip">
+                        <i class="bi bi-hexagon-fill small text-primary"></i>
+                        <span>@brand</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- 3-Column Promo Banner Trio -->
+<section class="gz-section-sm">
+    <div class="container-xxl">
+        <div class="gz-grid-3">
+            <a asp-controller="Catalog" asp-action="Hardware" class="gz-promo-mini text-decoration-none">
+                <div>
+                    <div class="small text-uppercase text-muted fw-bold mb-1">HARDWARE</div>
+                    <div class="fw-bold fs-5 mb-2" style="color: var(--gz-text);">CPUs &amp; Graphics</div>
+                    <span class="gz-text-cta">SHOP NOW <i class="bi bi-chevron-right"></i></span>
+                </div>
+                <img src="@(Model.TrendingPhysical.FirstOrDefault()?.ImageUrl ?? "/images/placeholder-tech.svg")" alt="Hardware" />
+            </a>
+
+            <a asp-controller="Catalog" asp-action="Digital" class="gz-promo-mini text-decoration-none">
+                <div>
+                    <div class="small text-uppercase text-muted fw-bold mb-1">KEY VAULT</div>
+                    <div class="fw-bold fs-5 mb-2" style="color: var(--gz-text);">Instant Software Keys</div>
+                    <span class="gz-text-cta">EXPLORE KEYS <i class="bi bi-chevron-right"></i></span>
+                </div>
+                <img src="@(Model.TrendingDigitalKeys.FirstOrDefault()?.ImageUrl ?? "/images/placeholder-tech.svg")" alt="Keys" />
+            </a>
+
+            <a asp-controller="Catalog" asp-action="Index" asp-route-productType="DigitalDownload" class="gz-promo-mini text-decoration-none">
+                <div>
+                    <div class="small text-uppercase text-muted fw-bold mb-1">ASSETS</div>
+                    <div class="fw-bold fs-5 mb-2" style="color: var(--gz-text);">Pro Toolkits &amp; SDKs</div>
+                    <span class="gz-text-cta">DOWNLOADS <i class="bi bi-chevron-right"></i></span>
+                </div>
+                <img src="@(Model.TrendingDownloads.FirstOrDefault()?.ImageUrl ?? "/images/placeholder-tech.svg")" alt="Downloads" />
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Recently Added (4x2 8-item Grid) -->
+<section class="gz-section">
+    <div class="container-xxl">
+        <div class="gz-section-head">
+            <h2 class="gz-section-title">Recently Added</h2>
+            <a asp-controller="Catalog" asp-action="Index" asp-route-sortBy="newest" class="gz-text-cta">
+                Browse All Releases <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        <div class="gz-grid-4">
+            @foreach (var item in Model.RecentlyAdded)
+            {
+                <partial name="_ProductCard" model="item" />
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Compact 3-Column Storefront Highlights -->
+<section class="gz-section pt-2">
+    <div class="container-xxl">
+        <div class="gz-grid-3">
+            <div class="gz-panel p-4">
+                <h5 class="fw-bold mb-3">Featured Products</h5>
+                @foreach (var p in Model.FeaturedShowcase.Take(3))
+                {
+                    <a asp-controller="Catalog" asp-action="Details" asp-route-categorySlug="@p.CategorySlug" asp-route-id="@p.ProductId" class="gz-compact-item text-decoration-none">
+                        <div class="gz-compact-thumb"><img src="@p.ImageUrl" alt="@p.Name" /></div>
+                        <div class="gz-compact-info">
+                            <div class="gz-compact-title">@p.Name</div>
+                            <div class="fw-bold small tabular-nums mt-1" style="color: var(--gz-text);">৳@p.EffectivePrice.ToString("N0")</div>
+                        </div>
+                    </a>
+                }
+            </div>
+
+            <div class="gz-panel p-4">
+                <h5 class="fw-bold mb-3">Top Hardware</h5>
+                @foreach (var p in Model.FeaturedPhysical.Take(3))
+                {
+                    <a asp-controller="Catalog" asp-action="Details" asp-route-categorySlug="@p.CategorySlug" asp-route-id="@p.ProductId" class="gz-compact-item text-decoration-none">
+                        <div class="gz-compact-thumb"><img src="@p.ImageUrl" alt="@p.Name" /></div>
+                        <div class="gz-compact-info">
+                            <div class="gz-compact-title">@p.Name</div>
+                            <div class="fw-bold small tabular-nums mt-1" style="color: var(--gz-text);">৳@p.EffectivePrice.ToString("N0")</div>
+                        </div>
+                    </a>
+                }
+            </div>
+
+            <div class="gz-panel p-4">
+                <h5 class="fw-bold mb-3">Hot Digital Releases</h5>
+                @foreach (var p in Model.FeaturedDigital.Take(3))
+                {
+                    <a asp-controller="Catalog" asp-action="Details" asp-route-categorySlug="@p.CategorySlug" asp-route-id="@p.ProductId" class="gz-compact-item text-decoration-none">
+                        <div class="gz-compact-thumb"><img src="@p.ImageUrl" alt="@p.Name" /></div>
+                        <div class="gz-compact-info">
+                            <div class="gz-compact-title">@p.Name</div>
+                            <div class="fw-bold small tabular-nums mt-1" style="color: var(--gz-text);">৳@p.EffectivePrice.ToString("N0")</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

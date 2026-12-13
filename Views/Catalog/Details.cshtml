@@ -1,0 +1,243 @@
+﻿@model TechVault.DTOs.ProductDetailDTO
+@{
+    ViewData["Title"] = Model.Name;
+    bool hasDiscount = Model.DiscountPrice.HasValue && Model.DiscountPrice.Value < Model.Price;
+    bool isDigital = Model.ProductType != ProductType.Physical;
+    bool isOutOfStock = Model.ProductType == ProductType.Physical
+        ? (Model.AvailableStock ?? 0) <= 0
+        : (Model.UsesKeyPool && (Model.AvailableStock ?? 0) <= 0);
+    int maxQty = Model.ProductType == ProductType.Physical || Model.UsesKeyPool
+        ? Math.Max(1, Model.AvailableStock ?? 1)
+        : 10;
+    string imgSrc = string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-tech.svg" : Model.ImageUrl;
+    var related = ViewBag.RelatedProducts as List<TechVault.DTOs.ProductListDTO> ?? new();
+    bool isInWishlist = ViewBag.IsInWishlist is bool w && w;
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<section class="gz-page-banner py-3">
+    <div class="container-xxl">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Catalog" asp-action="@(isDigital ? "Digital" : "Hardware")">@(isDigital ? "Digital Vault" : "Hardware")</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Catalog" asp-action="@(isDigital ? "Digital" : "Hardware")" asp-route-categorySlug="@Model.CategorySlug">@Model.CategoryName</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container-xxl">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <!-- Left Gallery -->
+            <div class="col-12 col-lg-6">
+                <div class="gz-detail-gallery">
+                    <img src="@imgSrc" alt="@Model.Name" />
+                </div>
+            </div>
+
+            <!-- Right Product Info -->
+            <div class="col-12 col-lg-6">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="gz-card-cat text-primary fw-bold">@Model.CategoryName</span>
+                    <span class="text-muted">&bull;</span>
+                    <span class="small text-muted">@Model.Brand</span>
+                    @if (isOutOfStock)
+                    {
+                        <span class="gz-badge gz-badge-sold ms-auto">SOLD OUT</span>
+                    }
+                    else if (hasDiscount)
+                    {
+                        <span class="gz-badge gz-badge-sale ms-auto">SALE</span>
+                    }
+                    else if (Model.IsFeatured)
+                    {
+                        <span class="gz-badge gz-badge-new ms-auto">NEW</span>
+                    }
+                </div>
+
+                <h1 class="h2 fw-extrabold mb-2" style="letter-spacing: -0.02em;">@Model.Name</h1>
+                <div class="small text-muted mb-3">SKU: <code class="gz-sku">@Model.SKU</code></div>
+
+                <div class="d-flex align-items-baseline gap-3 mb-4 pb-3 border-bottom">
+                    <span class="display-6 fw-extrabold tabular-nums">BDT @Model.EffectivePrice.ToString("N2")</span>
+                    @if (hasDiscount)
+                    {
+                        <span class="fs-5 text-muted text-decoration-line-through tabular-nums">BDT @Model.Price.ToString("N2")</span>
+                        var pct = Math.Round((1 - (Model.EffectivePrice / Model.Price)) * 100);
+                        <span class="gz-badge gz-badge-sale">SAVE @pct%</span>
+                    }
+                </div>
+
+                <p class="mb-4" style="color: var(--gz-text-secondary);">@Model.ShortDescription</p>
+
+                <!-- Fulfillment & Stock Summary -->
+                <div class="gz-panel p-3 mb-4">
+                    <div class="row g-2 small">
+                        @if (Model.ProductType == ProductType.Physical)
+                        {
+                            <div class="col-6">
+                                <span class="text-muted d-block">Stock Availability</span>
+                                <strong class="@(isOutOfStock ? "text-danger" : "text-success")">
+                                    @(isOutOfStock ? "Out of Stock" : $"{Model.AvailableStock} units ready to ship")
+                                </strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Warranty Coverage</span>
+                                <strong>@(Model.WarrantyMonths.HasValue ? $"{Model.WarrantyMonths} Months Official" : "Standard Coverage")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Shipping Method</span>
+                                <strong>@(Model.FlatShippingFee.HasValue ? $"Flat BDT {Model.FlatShippingFee.Value:N2}" : "Tracked Ground Shipping")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Package Weight</span>
+                                <strong>@(Model.WeightGrams.HasValue ? $"{Model.WeightGrams} g" : "Standard Parcel")</strong>
+                            </div>
+                        }
+                        else if (Model.ProductType == ProductType.DigitalKey)
+                        {
+                            <div class="col-6">
+                                <span class="text-muted d-block">License Pool</span>
+                                <strong class="@(isOutOfStock ? "text-danger" : "text-success")">
+                                    @(isOutOfStock ? "Keys Depleted" : $"{Model.AvailableStock} verified key(s) ready")
+                                </strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Target Platform</span>
+                                <strong>@(Model.Platform ?? "Multi-Platform")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Activation Region</span>
+                                <strong>@(Model.RegionLock ?? "Global")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Delivery Speed</span>
+                                <strong class="text-primary">Instant Key Vault Reveal</strong>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-6">
+                                <span class="text-muted d-block">File Format</span>
+                                <strong>@(Model.FileFormat ?? "Archive Package")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Package Size</span>
+                                <strong>@(Model.FileSizeMB.HasValue ? $"{Model.FileSizeMB:N1} MB" : "Cloud Hosted")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Download Allowance</span>
+                                <strong>@(Model.MaxDownloadCount.HasValue ? $"{Model.MaxDownloadCount} downloads" : "Unlimited")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Shipping Fee</span>
+                                <strong class="text-success">BDT 0.00 (Digital)</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Add to Cart + Wishlist Row -->
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex align-items-center gap-3 flex-grow-1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.ProductId" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                        <div class="tv-qty-stepper">
+                            <button type="button" onclick="stepQtyInput(this, -1)" @(isOutOfStock ? "disabled" : null) aria-label="Decrease quantity">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="@maxQty" @(isOutOfStock ? "disabled" : null) />
+                            <button type="button" onclick="stepQtyInput(this, 1)" @(isOutOfStock ? "disabled" : null) aria-label="Increase quantity">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+
+                        <button type="submit" class="btn-gz-primary flex-grow-1 py-2 px-4" @(isOutOfStock ? "disabled" : null)>
+                            <i class="bi bi-bag-plus"></i>
+                            <span>@(isOutOfStock ? "Currently Unavailable" : "Add To Cart")</span>
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account" asp-action="ToggleWishlist" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.ProductId" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="btn-gz-outline py-2 px-3" title="@(isInWishlist ? "Remove from Wishlist" : "Save to Wishlist")">
+                            <i class="bi @(isInWishlist ? "bi-heart-fill text-danger" : "bi-heart")"></i>
+                            <span class="d-none d-sm-inline">@(isInWishlist ? "Saved" : "Wishlist")</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Trust Micro-List -->
+                <div class="small text-muted d-flex flex-column gap-1">
+                    <div><i class="bi bi-shield-check text-primary me-2"></i>100% genuine hardware &amp; verified license pool</div>
+                    <div><i class="bi bi-lightning-charge text-primary me-2"></i>Instant key unlock &amp; invoice history in My Account</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gizmos Single-Product Tabbed Details -->
+        <div class="mt-5 pt-4 border-top" data-gz-tabs>
+            <div class="gz-tabs-bar mb-4">
+                <button type="button" class="gz-tab-btn is-active" data-gz-tab="specs">Technical Specifications</button>
+                <button type="button" class="gz-tab-btn" data-gz-tab="overview">Product Overview</button>
+                <button type="button" class="gz-tab-btn" data-gz-tab="fulfillment">Fulfillment &amp; Terms</button>
+            </div>
+
+            <div class="gz-tab-pane is-active" data-gz-pane="specs">
+                <partial name="_SpecsTable" model="Model.Specs" />
+            </div>
+
+            <div class="gz-tab-pane" data-gz-pane="overview">
+                <div class="gz-panel p-4">
+                    <h5 class="fw-bold mb-2">About @Model.Name</h5>
+                    <p class="mb-0" style="color: var(--gz-text-secondary); white-space: pre-line;">@Model.Description</p>
+                </div>
+            </div>
+
+            <div class="gz-tab-pane" data-gz-pane="fulfillment">
+                <div class="gz-panel p-4">
+                    <h5 class="fw-bold mb-2">@(isDigital ? "Digital Fulfillment Policy" : "Hardware Shipping & Warranty")</h5>
+                    @if (isDigital)
+                    {
+                        <p class="text-muted mb-0">
+                            License keys and downloadable assets are automatically assigned at order confirmation and remain permanently accessible inside your TechVault Digital Vault.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            Hardware orders ship with tracking from our regional hub. Mixed carts containing digital keys unlock digital items immediately while physical hardware ships to your checkout address.
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        @if (related.Any())
+        {
+            <div class="mt-5 pt-4 border-top">
+                <div class="gz-section-head">
+                    <h2 class="gz-section-title">Related Products</h2>
+                </div>
+                <div class="gz-grid-4">
+                    @foreach (var rel in related)
+                    {
+                        <partial name="_ProductCard" model="rel" />
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

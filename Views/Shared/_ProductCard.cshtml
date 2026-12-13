@@ -1,0 +1,111 @@
+﻿@model TechVault.DTOs.ProductListDTO
+@{
+    bool hasDiscount = Model.DiscountPrice.HasValue && Model.DiscountPrice.Value < Model.Price;
+    bool isDigital = Model.ProductType != ProductType.Physical;
+    bool isOutOfStock = Model.ProductType == ProductType.Physical
+        ? (Model.AvailableStock ?? 0) <= 0
+        : (Model.UsesKeyPool && (Model.AvailableStock ?? 0) <= 0);
+    string catAction = isDigital ? "Digital" : "Hardware";
+    string imgSrc = string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-tech.svg" : Model.ImageUrl;
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var wishlistedIds = ViewBag.WishlistedIds as HashSet<int>;
+    bool isWishlisted = (ViewBag.IsWishlistPage is bool wp && wp) || (wishlistedIds != null && wishlistedIds.Contains(Model.ProductId));
+    string FmtPrice(decimal val) => val % 1m == 0 ? $"৳{val:N0}" : $"৳{val:N2}";
+}
+
+<article class="gz-product-card tv-reveal">
+    <div class="gz-card-top">
+        <a asp-controller="Catalog"
+           asp-action="@catAction"
+           asp-route-categorySlug="@Model.CategorySlug"
+           class="gz-card-cat">
+            @(string.IsNullOrWhiteSpace(Model.CategoryName) ? Model.Brand : Model.CategoryName)
+        </a>
+
+        <div class="gz-card-tools">
+            <form asp-controller="Account" asp-action="ToggleWishlist" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.ProductId" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button type="submit"
+                        class="gz-card-tool-btn is-danger @(isWishlisted ? "text-danger" : "")"
+                        title="@(isWishlisted ? "Remove from Wishlist" : "Save to Wishlist")">
+                    <i class="bi @(isWishlisted ? "bi-heart-fill" : "bi-heart")"></i>
+                </button>
+            </form>
+            <a asp-controller="Catalog"
+               asp-action="Details"
+               asp-route-categorySlug="@Model.CategorySlug"
+               asp-route-id="@Model.ProductId"
+               class="gz-card-tool-btn"
+               title="Inspect Specifications">
+                <i class="bi bi-arrow-left-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="gz-card-media">
+        <a asp-controller="Catalog"
+           asp-action="Details"
+           asp-route-categorySlug="@Model.CategorySlug"
+           asp-route-id="@Model.ProductId"
+           class="d-flex align-items-center justify-content-center w-100 h-100">
+            <img src="@imgSrc" alt="@Model.Name" loading="lazy" />
+        </a>
+    </div>
+
+    <div class="gz-badges-row">
+        @if (isOutOfStock)
+        {
+            <span class="gz-badge gz-badge-sold">SOLD</span>
+        }
+        else if (hasDiscount)
+        {
+            <span class="gz-badge gz-badge-sale">SALE</span>
+        }
+        else if (Model.IsFeatured)
+        {
+            <span class="gz-badge gz-badge-new">NEW</span>
+        }
+
+        @if (Model.ProductType == ProductType.DigitalKey)
+        {
+            <span class="gz-badge gz-badge-digital">KEY</span>
+        }
+        else if (Model.ProductType == ProductType.DigitalDownload)
+        {
+            <span class="gz-badge gz-badge-digital">DOWNLOAD</span>
+        }
+    </div>
+
+    <a asp-controller="Catalog"
+       asp-action="Details"
+       asp-route-categorySlug="@Model.CategorySlug"
+       asp-route-id="@Model.ProductId"
+       class="gz-card-title">
+        @Model.Name
+    </a>
+
+    <div class="gz-card-footer">
+        <div class="gz-price-group">
+            <span class="gz-price-now">@FmtPrice(Model.EffectivePrice)</span>
+            @if (hasDiscount)
+            {
+                <span class="gz-price-old">@FmtPrice(Model.Price)</span>
+            }
+        </div>
+
+        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@Model.ProductId" />
+            <input type="hidden" name="quantity" value="1" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button type="submit"
+                    class="gz-card-add-btn"
+                    @(isOutOfStock ? "disabled" : null)
+                    title="@(isOutOfStock ? "Out of stock" : "Add to cart")">
+                <i class="bi bi-bag-plus"></i>
+            </button>
+        </form>
+    </div>
+</article>
