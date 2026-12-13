@@ -1,0 +1,71 @@
+﻿@model CouponCreateDTO
+@{
+    ViewData["Title"] = "Create Coupon";
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h1 class="h3 fw-bold mb-0">Create Promo Coupon</h1>
+            <a asp-controller="AdminCoupons" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">&larr; Back</a>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-controller="AdminCoupons" asp-action="Create" method="post">
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label small fw-semibold">Coupon Code</label>
+                        <input asp-for="Code" class="form-control text-uppercase font-monospace" placeholder="e.g. WINTER20" />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="DiscountPercent" class="form-label small fw-semibold">Discount (%)</label>
+                            <input asp-for="DiscountPercent" type="number" step="0.5" min="1" max="90" class="form-control" />
+                            <span asp-validation-for="DiscountPercent" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="MinOrderAmount" class="form-label small fw-semibold">Min Order Subtotal (BDT)</label>
+                            <input asp-for="MinOrderAmount" type="number" step="1" min="0" class="form-control" />
+                            <span asp-validation-for="MinOrderAmount" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="ExpiryDate" class="form-label small fw-semibold">Expiry Date (Must be Future)</label>
+                            <input asp-for="ExpiryDate" type="date" class="form-control" />
+                            <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="UsageLimit" class="form-label small fw-semibold">Usage Limit</label>
+                            <input asp-for="UsageLimit" type="number" min="1" max="100000" class="form-control" />
+                            <span asp-validation-for="UsageLimit" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Active Immediately</label>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="AdminCoupons" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-semibold px-4 rounded-pill">Create Coupon</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

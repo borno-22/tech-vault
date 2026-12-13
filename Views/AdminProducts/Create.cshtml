@@ -1,0 +1,59 @@
+﻿@model ProductCreateDTO
+@{
+    ViewData["Title"] = "Create Product";
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Create New Hybrid Product</h1>
+        <p class="text-muted small mb-0">
+            Select Physical, DigitalKey, or DigitalDownload to reveal the matching inventory and fulfillment fields.
+        </p>
+    </div>
+    <a asp-controller="AdminProducts" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+        &larr; Back to Products
+    </a>
+</div>
+
+<form asp-controller="AdminProducts" asp-action="Create" method="post" enctype="multipart/form-data">
+    <partial name="_ProductFormFields" model="Model" />
+
+    <div class="d-flex justify-content-end gap-2">
+        <a asp-controller="AdminProducts" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg fw-semibold px-4">Create Product</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const typeSelect = document.getElementById('productTypeSelect');
+            const physicalCard = document.getElementById('physicalFieldsCard');
+            const keyCard = document.getElementById('digitalKeyFieldsCard');
+            const downloadCard = document.getElementById('digitalDownloadFieldsCard');
+
+            function setSectionState(card, isVisible) {
+                if (!card) return;
+                card.classList.toggle('d-none', !isVisible);
+                card.querySelectorAll('input, select, textarea').forEach(el => {
+                    el.disabled = !isVisible;
+                });
+            }
+
+            function syncSections() {
+                const val = typeSelect.value; // 1 = Physical, 2 = DigitalKey, 3 = DigitalDownload
+                setSectionState(physicalCard, val === '1');
+                setSectionState(keyCard, val === '2');
+                setSectionState(downloadCard, val === '3');
+            }
+
+            typeSelect.addEventListener('change', syncSections);
+            syncSections();
+        })();
+    </script>
+}

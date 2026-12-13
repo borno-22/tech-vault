@@ -1,0 +1,74 @@
+﻿@model CategoryCreateDTO
+@{
+    ViewData["Title"] = "Create Category";
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h1 class="h3 fw-bold mb-0">Create Category</h1>
+            <a asp-controller="AdminCategories" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">&larr; Back</a>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-controller="AdminCategories" asp-action="Create" method="post">
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label small fw-semibold">Category Name</label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. NVMe Enclosures or Cloud Credits" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="Slug" class="form-label small fw-semibold">URL Slug (Auto-generated if blank)</label>
+                            <input asp-for="Slug" class="form-control font-monospace" placeholder="e.g. nvme-enclosures" />
+                            <span asp-validation-for="Slug" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="DisplayOrder" class="form-label small fw-semibold">Display Order</label>
+                            <input asp-for="DisplayOrder" type="number" min="0" max="999" class="form-control" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ParentCategoryId" class="form-label small fw-semibold">Parent Group (Optional)</label>
+                        <select asp-for="ParentCategoryId" class="form-select" asp-items="ViewBag.ParentCategoryList">
+                            <option value="">-- Top-Level Parent Group --</option>
+                        </select>
+                        <div class="form-text">Leave blank to create a top-level group; select a parent to create a subcategory.</div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="IsDigital" class="form-check-input" />
+                        <label asp-for="IsDigital" class="form-check-label small fw-semibold">
+                            Digital Category (Automatically inherits parent's Physical/Digital type when nested)
+                        </label>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label small fw-semibold">Description (Optional)</label>
+                        <textarea asp-for="Description" rows="2" class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="AdminCategories" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-semibold px-4 rounded-pill">Create Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

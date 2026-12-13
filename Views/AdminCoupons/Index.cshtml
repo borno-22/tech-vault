@@ -1,0 +1,103 @@
+﻿@model List<CouponDTO>
+@{
+    ViewData["Title"] = "Manage Coupons";
+    bool isAdminOnly = RoleHelper.IsAdminOnly(User);
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Manage Promo Coupons</h1>
+        <p class="text-muted small mb-0">
+            Create discount codes validated by <code>FutureDateAttribute</code>, minimum order threshold, and usage caps.
+        </p>
+    </div>
+    <a asp-controller="AdminCoupons" asp-action="Create" class="btn btn-primary fw-semibold rounded-pill px-4">
+        + Create Coupon
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header tv-card-header-dark d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Coupon Codes</span>
+        <span class="badge rounded-pill tv-badge-soft-info tabular-nums">@Model.Count coupon(s)</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card-body text-center py-5 text-muted small">
+            No coupons created yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="tv-thead">
+                    <tr>
+                        <th>Code</th>
+                        <th class="text-center">Discount</th>
+                        <th class="text-end">Min Order (BDT)</th>
+                        <th>Expiry Date</th>
+                        <th class="text-center">Usage</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var coupon in Model)
+                    {
+                        bool isExpired = coupon.ExpiryDate <= DateTime.UtcNow;
+                        bool isDepleted = coupon.TimesUsed >= coupon.UsageLimit;
+
+                        <tr>
+                            <td><code class="fw-bold fs-6">@coupon.Code</code></td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill tv-badge-soft-success tabular-nums">@coupon.DiscountPercent.ToString("0.##")% OFF</span>
+                            </td>
+                            <td class="text-end tabular-nums">BDT @coupon.MinOrderAmount.ToString("N0")</td>
+                            <td class="@(isExpired ? "text-danger fw-semibold" : "text-muted")">
+                                @coupon.ExpiryDate.ToString("dd MMM yyyy")
+                                @if (isExpired)
+                                {
+                                    <span class="badge rounded-pill tv-badge-soft-danger ms-1">Expired</span>
+                                }
+                            </td>
+                            <td class="text-center tabular-nums">
+                                <span class="badge rounded-pill @(isDepleted ? "tv-badge-soft-danger" : "tv-badge-soft-neutral")">
+                                    @coupon.TimesUsed / @coupon.UsageLimit
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill @(coupon.IsActive && !isExpired ? "tv-badge-soft-success" : "tv-badge-soft-neutral")">
+                                    @(coupon.IsActive ? (isExpired ? "Expired" : "Active") : "Inactive")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form asp-controller="AdminCoupons" asp-action="ToggleActive" asp-route-id="@coupon.CouponId"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                        @(coupon.IsActive ? "Disable" : "Enable")
+                                    </button>
+                                </form>
+                                @if (isAdminOnly)
+                                {
+                                    <form asp-controller="AdminCoupons" asp-action="Delete" asp-route-id="@coupon.CouponId"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Delete coupon @coupon.Code?');">
+                                            Delete
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

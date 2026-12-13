@@ -1,0 +1,341 @@
+﻿@model ProductSpecsEditViewModel
+@{
+    ViewData["Title"] = $"Technical Specs - {Model.SKU}";
+    string typeBadge = Model.ProductType switch
+    {
+        ProductType.Physical => "tv-badge-soft-primary",
+        ProductType.DigitalKey => "tv-badge-soft-success",
+        ProductType.DigitalDownload => "tv-badge-soft-info",
+        _ => "tv-badge-soft-neutral"
+    };
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 fw-bold mb-0">Technical Specifications Editor</h1>
+            <span class="badge rounded-pill @typeBadge">@Model.ProductType</span>
+        </div>
+        <p class="text-muted small mb-0">
+            <strong>@Model.ProductName</strong> &middot; SKU: <code>@Model.SKU</code> &middot; @Model.Brand &middot; @Model.CategoryName
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Catalog" asp-action="Details"
+           asp-route-categorySlug="@Model.CategorySlug"
+           asp-route-id="@Model.ProductId"
+           class="btn btn-sm btn-outline-info rounded-pill px-3" target="_blank">
+            View on Storefront &nearr;
+        </a>
+        <a asp-controller="AdminProducts" asp-action="Edit" asp-route-id="@Model.ProductId"
+           class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            Edit Product
+        </a>
+        <a asp-controller="AdminProducts" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+            &larr; Back to Products
+        </a>
+    </div>
+</div>
+
+<!-- Quick Hardware Templates Card -->
+<div class="card mb-4">
+    <div class="card-header tv-card-header-dark d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-bold">Quick Hardware &amp; Digital Templates</span>
+        <span class="small text-muted">Appends missing spec keys without overwriting existing values</span>
+    </div>
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="applySpecTemplate('cpu')">
+                + CPU Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="applySpecTemplate('gpu')">
+                + GPU Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="applySpecTemplate('motherboard')">
+                + Motherboard Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="applySpecTemplate('ram')">
+                + RAM Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="applySpecTemplate('monitor')">
+                + Monitor Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="applySpecTemplate('sbc')">
+                + SBC / IoT Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill" onclick="applySpecTemplate('digitalKey')">
+                + Digital Key Template
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-info rounded-pill" onclick="applySpecTemplate('digitalDownload')">
+                + Digital Download Template
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Editable Key-Value Specs Form -->
+<form id="specsForm" asp-controller="AdminProducts" asp-action="Specs" asp-route-id="@Model.ProductId" method="post">
+    <input type="hidden" asp-for="ProductId" />
+
+    <div asp-validation-summary="All" class="alert alert-danger py-2 small" role="alert"></div>
+
+    <div class="card mb-4">
+        <div class="card-header tv-card-header-dark d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Specification Rows (<span id="specRowCount">@Model.Specs.Count</span>)</span>
+            <button type="button" class="btn btn-sm btn-info text-dark fw-semibold rounded-pill px-3" onclick="addSpecRow('', '')">
+                + Add Spec Row
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0" id="specsTable">
+                <thead class="tv-thead">
+                    <tr>
+                        <th style="width: 90px;">Order</th>
+                        <th style="width: 34%;">Specification Key</th>
+                        <th>Specification Value</th>
+                        <th class="text-end" style="width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="specsTableBody">
+                    @for (int i = 0; i < Model.Specs.Count; i++)
+                    {
+                        <tr class="spec-row">
+                            <td>
+                                <input type="number"
+                                       name="Specs[@i].DisplayOrder"
+                                       value="@(Model.Specs[i].DisplayOrder > 0 ? Model.Specs[i].DisplayOrder : i + 1)"
+                                       min="1"
+                                       class="form-control form-control-sm spec-order" />
+                            </td>
+                            <td>
+                                <input type="text"
+                                       name="Specs[@i].SpecKey"
+                                       value="@Model.Specs[i].SpecKey"
+                                       maxlength="100"
+                                       class="form-control form-control-sm spec-key"
+                                       placeholder="e.g. Socket Type" />
+                            </td>
+                            <td>
+                                <input type="text"
+                                       name="Specs[@i].SpecValue"
+                                       value="@Model.Specs[i].SpecValue"
+                                       maxlength="250"
+                                       class="form-control form-control-sm spec-value"
+                                       placeholder="e.g. AM5" />
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" title="Move Up"
+                                        onclick="moveSpecRow(this, -1)">
+                                    &uarr;
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" title="Move Down"
+                                        onclick="moveSpecRow(this, 1)">
+                                    &darr;
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Remove Row"
+                                        onclick="removeSpecRow(this)">
+                                    &times;
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="emptySpecsNotice" class="card-body text-center text-muted small @(Model.Specs.Count > 0 ? "d-none" : "")">
+            No specifications added yet. Click <strong>+ Add Spec Row</strong> or choose a <strong>Quick Hardware Template</strong> above.
+        </div>
+
+        <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearAllSpecRows()">
+                Clear All Rows
+            </button>
+            <div class="d-flex gap-2">
+                <a asp-controller="AdminProducts" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">Cancel</a>
+                <button type="submit" class="btn btn-primary fw-semibold px-4 rounded-pill">
+                    Save Technical Specifications
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const specTemplates = {
+            cpu: [
+                'Socket Type',
+                'Cores / Threads',
+                'Base / Boost Clock',
+                'L3 Cache',
+                'TDP',
+                'Architecture'
+            ],
+            gpu: [
+                'VRAM',
+                'Memory Bus',
+                'Boost Clock',
+                'Power Connector',
+                'Recommended PSU',
+                'Display Outputs'
+            ],
+            motherboard: [
+                'Form Factor',
+                'Chipset',
+                'CPU Socket',
+                'Memory Slots',
+                'M.2 Slots',
+                'Networking'
+            ],
+            ram: [
+                'Capacity',
+                'Type',
+                'Speed',
+                'CAS Latency',
+                'Voltage',
+                'Profile Support'
+            ],
+            monitor: [
+                'Screen Size',
+                'Resolution',
+                'Refresh Rate',
+                'Panel Type',
+                'Response Time',
+                'Ports'
+            ],
+            sbc: [
+                'SoC / MCU',
+                'RAM',
+                'Storage / Flash',
+                'Wireless',
+                'GPIO / Interfaces',
+                'Power Input'
+            ],
+            digitalKey: [
+                'Platform',
+                'Region Lock',
+                'Activation Type',
+                'Delivery Method'
+            ],
+            digitalDownload: [
+                'File Format',
+                'File Size',
+                'Max Downloads',
+                'Compatibility'
+            ]
+        };
+
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function addSpecRow(key, value) {
+            const tbody = document.getElementById('specsTableBody');
+            const nextOrder = tbody.querySelectorAll('tr.spec-row').length + 1;
+
+            const tr = document.createElement('tr');
+            tr.className = 'spec-row';
+            tr.innerHTML = `
+                        <td>
+                            <input type="number" min="1" value="${nextOrder}" class="form-control form-control-sm spec-order" />
+                        </td>
+                        <td>
+                            <input type="text" maxlength="100" value="${escapeAttr(key)}" class="form-control form-control-sm spec-key" placeholder="e.g. Socket Type" />
+                        </td>
+                        <td>
+                            <input type="text" maxlength="250" value="${escapeAttr(value)}" class="form-control form-control-sm spec-value" placeholder="Enter value..." />
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" title="Move Up" onclick="moveSpecRow(this, -1)">&uarr;</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" title="Move Down" onclick="moveSpecRow(this, 1)">&darr;</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" title="Remove Row" onclick="removeSpecRow(this)">&times;</button>
+                        </td>
+                    `;
+            tbody.appendChild(tr);
+            reindexSpecRows();
+        }
+
+        function removeSpecRow(btn) {
+            const tr = btn.closest('tr.spec-row');
+            if (tr) {
+                tr.remove();
+                reindexSpecRows();
+            }
+        }
+
+        function moveSpecRow(btn, direction) {
+            const tr = btn.closest('tr.spec-row');
+            const tbody = document.getElementById('specsTableBody');
+            if (!tr || !tbody) return;
+
+            if (direction < 0 && tr.previousElementSibling) {
+                tbody.insertBefore(tr, tr.previousElementSibling);
+            } else if (direction > 0 && tr.nextElementSibling) {
+                tbody.insertBefore(tr.nextElementSibling, tr);
+            }
+
+            reindexSpecRows(true);
+        }
+
+        function clearAllSpecRows() {
+            if (!confirm('Remove all specification rows from this editor?')) return;
+            document.getElementById('specsTableBody').innerHTML = '';
+            reindexSpecRows();
+        }
+
+        function applySpecTemplate(templateName) {
+            const keys = specTemplates[templateName];
+            if (!keys) return;
+
+            const existingKeys = new Set(
+                Array.from(document.querySelectorAll('#specsTableBody input.spec-key'))
+                    .map(i => i.value.trim().toLowerCase())
+                    .filter(Boolean)
+            );
+
+            keys.forEach(k => {
+                if (!existingKeys.has(k.toLowerCase())) {
+                    addSpecRow(k, '');
+                }
+            });
+        }
+
+        function reindexSpecRows(resetOrderNumbers = false) {
+            const rows = document.querySelectorAll('#specsTableBody tr.spec-row');
+            rows.forEach((row, index) => {
+                const orderInput = row.querySelector('input.spec-order');
+                const keyInput = row.querySelector('input.spec-key');
+                const valueInput = row.querySelector('input.spec-value');
+
+                orderInput.name = `Specs[${index}].DisplayOrder`;
+                keyInput.name = `Specs[${index}].SpecKey`;
+                valueInput.name = `Specs[${index}].SpecValue`;
+
+                if (resetOrderNumbers || !orderInput.value) {
+                    orderInput.value = index + 1;
+                }
+            });
+
+            document.getElementById('specRowCount').textContent = rows.length;
+            document.getElementById('emptySpecsNotice').classList.toggle('d-none', rows.length > 0);
+        }
+
+        document.getElementById('specsForm').addEventListener('submit', function () {
+            // Re-index cleanly before POST so ASP.NET Core binds all rows sequentially
+            reindexSpecRows(false);
+        });
+
+        reindexSpecRows(false);
+    </script>
+}

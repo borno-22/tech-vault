@@ -1,0 +1,46 @@
+﻿@{
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool isManagerOrAdmin = RoleHelper.IsManagerOrAdmin(User);
+    string roleName = RoleHelper.GetPrimaryRoleName(User);
+}
+
+<nav class="gz-admin-nav mb-4 justify-content-between" aria-label="Operations Navigation">
+    <div class="d-flex align-items-center gap-1 flex-wrap">
+        <a asp-controller="AdminDashboard" asp-action="Index"
+           class="gz-admin-pill @(currentController == "AdminDashboard" ? "active" : "")">
+            <i class="bi bi-speedometer2"></i> Overview
+        </a>
+        <a asp-controller="AdminOrders" asp-action="Index"
+           class="gz-admin-pill @(currentController == "AdminOrders" ? "active" : "")">
+            <i class="bi bi-receipt"></i> Orders
+        </a>
+        <a asp-controller="AdminProducts" asp-action="Index"
+           class="gz-admin-pill @(currentController == "AdminProducts" ? "active" : "")">
+            <i class="bi bi-box-seam"></i> Products &amp; Stock
+        </a>
+        <a asp-controller="AdminDigitalKeys" asp-action="Index"
+           class="gz-admin-pill @(currentController == "AdminDigitalKeys" ? "active" : "")">
+            <i class="bi bi-key"></i> License Keys
+        </a>
+
+        @if (isManagerOrAdmin)
+        {
+            <a asp-controller="AdminCategories" asp-action="Index"
+               class="gz-admin-pill @(currentController == "AdminCategories" ? "active" : "")">
+                <i class="bi bi-diagram-3"></i> Categories
+            </a>
+            <a asp-controller="AdminCoupons" asp-action="Index"
+               class="gz-admin-pill @(currentController == "AdminCoupons" ? "active" : "")">
+                <i class="bi bi-ticket-perforated"></i> Coupons
+            </a>
+            <a asp-controller="AdminUsers" asp-action="Index"
+               class="gz-admin-pill @(currentController == "AdminUsers" ? "active" : "")">
+                <i class="bi bi-people"></i> Team &amp; Roles
+            </a>
+        }
+    </div>
+
+    <span class="badge rounded-pill tv-badge-soft-primary px-3 py-2 text-uppercase" style="letter-spacing: 0.05em;">
+        <i class="bi bi-person-badge me-1"></i>@roleName Access
+    </span>
+</nav>

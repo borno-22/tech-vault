@@ -1,0 +1,108 @@
+﻿@model List<CategoryDTO>
+@{
+    ViewData["Title"] = "Manage Categories";
+    var counts = ViewBag.ProductCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    int GetCount(int catId) => counts.TryGetValue(catId, out var c) ? c : 0;
+    bool isAdminOnly = RoleHelper.IsAdminOnly(User);
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Manage Category Hierarchy</h1>
+        <p class="text-muted small mb-0">
+            Organize parent groups and subcategories across Physical Tech and Digital Tech.
+        </p>
+    </div>
+    <a asp-controller="AdminCategories" asp-action="Create" class="btn btn-primary fw-semibold rounded-pill px-4">
+        + New Category
+    </a>
+</div>
+
+<div class="row g-4">
+    @foreach (var parent in Model)
+    {
+        <div class="col-lg-6">
+            <div class="card h-100 @(parent.IsDigital ? "tv-card-accent-success" : "tv-card-accent-primary")">
+                <div class="card-header tv-card-header-dark d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="fw-bold @(parent.IsDigital ? "text-success" : "text-primary")">@parent.Name</span>
+                        <span class="badge rounded-pill tv-badge-soft-neutral font-monospace">/@parent.Slug</span>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <a asp-controller="AdminCategories" asp-action="Edit" asp-route-id="@parent.CategoryId"
+                           class="btn btn-sm btn-outline-primary">Edit</a>
+                        @if (isAdminOnly)
+                        {
+                            <form asp-controller="AdminCategories" asp-action="Delete" asp-route-id="@parent.CategoryId"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete parent category @parent.Name?');">
+                                    &times;
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    @if (!string.IsNullOrWhiteSpace(parent.Description))
+                    {
+                        <div class="px-3 py-2 border-bottom small text-muted">@parent.Description</div>
+                    }
+
+                    @if (parent.SubCategories.Count == 0)
+                    {
+                        <div class="p-4 small text-muted fst-italic">No subcategories under this group yet.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0 small">
+                                <thead class="tv-thead">
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Subcategory</th>
+                                        <th>Slug</th>
+                                        <th class="text-center">Products</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var sub in parent.SubCategories.OrderBy(s => s.DisplayOrder))
+                                    {
+                                        <tr>
+                                            <td class="text-muted tabular-nums">@sub.DisplayOrder</td>
+                                            <td class="fw-semibold">@sub.Name</td>
+                                            <td><code>@sub.Slug</code></td>
+                                            <td class="text-center">
+                                                <span class="badge rounded-pill tv-badge-soft-neutral tabular-nums">@GetCount(sub.CategoryId)</span>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <a asp-controller="AdminCategories" asp-action="Edit" asp-route-id="@sub.CategoryId"
+                                                   class="btn btn-sm btn-outline-primary">Edit</a>
+                                                @if (isAdminOnly)
+                                                {
+                                                    <form asp-controller="AdminCategories" asp-action="Delete" asp-route-id="@sub.CategoryId"
+                                                          method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                                onclick="return confirm('Delete subcategory @sub.Name?');">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

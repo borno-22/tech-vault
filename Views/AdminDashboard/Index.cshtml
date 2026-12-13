@@ -1,0 +1,286 @@
+﻿@model AdminDashboardDTO
+@{
+    ViewData["Title"] = "Operations Dashboard";
+    bool canViewRevenue = ViewBag.CanViewRevenue is bool r && r;
+    bool isManagerOrAdmin = RoleHelper.IsManagerOrAdmin(User);
+    string roleName = RoleHelper.GetPrimaryRoleName(User);
+}
+
+@section PageActions {
+    <partial name="_AdminNav" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 fw-bold mb-0">TechVault @roleName Dashboard</h1>
+            <span class="badge rounded-pill tv-badge-soft-info">@roleName</span>
+        </div>
+        <p class="text-muted small mb-0">
+            @(isManagerOrAdmin
+                ? "Live overview of hybrid physical & digital revenue, inventory thresholds, license key pools, and fulfillment queues."
+                : "Operations view: pack pending shipments, replenish physical stock levels, and monitor license key availability.")
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (isManagerOrAdmin)
+        {
+            <a asp-controller="AdminProducts" asp-action="Create" class="btn btn-sm btn-primary fw-semibold rounded-pill px-3">
+                + New Product
+            </a>
+            <a asp-controller="AdminDigitalKeys" asp-action="Index" class="btn btn-sm btn-success fw-semibold rounded-pill px-3">
+                + Import Keys
+            </a>
+            <a asp-controller="AdminUsers" asp-action="Index" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3">
+                Team &amp; Roles
+            </a>
+        }
+        else
+        {
+            <a asp-controller="AdminOrders" asp-action="Index" class="btn btn-sm btn-primary fw-semibold rounded-pill px-3">
+                Fulfillment Queue
+            </a>
+            <a asp-controller="AdminProducts" asp-action="Index" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3">
+                Adjust Stock
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Row 1: Primary KPI Cards -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100 tv-kpi-card tv-card-accent-primary">
+            <div class="card-body p-4">
+                @if (canViewRevenue)
+                {
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="small text-uppercase text-muted fw-bold" style="letter-spacing: 0.04em;">Total Revenue</div>
+                        <i class="bi bi-currency-exchange text-primary fs-5"></i>
+                    </div>
+                    <div class="fs-4 fw-bold text-primary mt-2 tv-kpi-value">BDT @Model.TotalRevenue.ToString("N2")</div>
+                    <div class="small text-muted mt-1 tabular-nums">@Model.TotalOrders total order(s) placed</div>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="small text-uppercase text-muted fw-bold" style="letter-spacing: 0.04em;">Total Store Orders</div>
+                        <i class="bi bi-receipt-cutoff text-primary fs-5"></i>
+                    </div>
+                    <div class="fs-4 fw-bold text-primary mt-2 tv-kpi-value">@Model.TotalOrders Orders</div>
+                    <div class="small text-muted mt-1">Staff Fulfillment Operations</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 tv-kpi-card tv-card-accent-info">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="small text-uppercase text-muted fw-bold" style="letter-spacing: 0.04em;">Active Hybrid Catalog</div>
+                    <i class="bi bi-grid-3x3-gap text-info fs-5"></i>
+                </div>
+                <div class="fs-4 fw-bold mt-2 tv-kpi-value">@(Model.PhysicalProductCount + Model.DigitalProductCount) Items</div>
+                <div class="small text-muted mt-2 d-flex flex-wrap gap-1">
+                    <span class="badge rounded-pill tv-badge-soft-primary">@Model.PhysicalProductCount Physical</span>
+                    <span class="badge rounded-pill tv-badge-soft-success">@Model.DigitalProductCount Digital</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 tv-kpi-card tv-card-accent-warning">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="small text-uppercase text-muted fw-bold" style="letter-spacing: 0.04em;">Pending Physical Shipments</div>
+                    <i class="bi bi-truck text-warning fs-5"></i>
+                </div>
+                <div class="fs-4 fw-bold text-warning mt-2 tv-kpi-value">@Model.PendingShipmentsCount</div>
+                <div class="small text-muted mt-1 tabular-nums">
+                    <span class="text-success fw-semibold">@Model.CompletedDigitalOrdersCount</span> digital-only instant completed
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 tv-kpi-card @(Model.LowStockPhysicalCount + Model.LowKeyPoolProductCount > 0 ? "tv-card-accent-danger" : "tv-card-accent-success")">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="small text-uppercase text-muted fw-bold" style="letter-spacing: 0.04em;">Inventory Alerts</div>
+                    <i class="bi bi-bell @(Model.LowStockPhysicalCount + Model.LowKeyPoolProductCount > 0 ? "text-danger" : "text-success") fs-5"></i>
+                </div>
+                <div class="fs-4 fw-bold @(Model.LowStockPhysicalCount + Model.LowKeyPoolProductCount > 0 ? "text-danger" : "text-success") mt-2 tv-kpi-value">
+                    @(Model.LowStockPhysicalCount + Model.LowKeyPoolProductCount) Alert(s)
+                </div>
+                <div class="small text-muted mt-1 tabular-nums">
+                    @Model.LowStockPhysicalCount low stock &middot; @Model.LowKeyPoolProductCount low key pool
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Low Physical Stock & Low Digital Key Pool Alerts -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header tv-card-header-dark d-flex justify-content-between align-items-center">
+                <span class="fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle text-danger"></i>
+                    <span>Low Stock &amp; Low Key Pool Alerts</span>
+                </span>
+                <span class="badge rounded-pill tv-badge-soft-danger tabular-nums">@Model.LowStockProducts.Count</span>
+            </div>
+
+            @if (Model.LowStockProducts.Count == 0)
+            {
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-check-circle text-success fs-2 d-block mb-2"></i>
+                    <p class="text-success fw-semibold mb-1">All inventory levels are healthy.</p>
+                    <p class="small text-muted mb-0">
+                        No physical items are &le; 5 units and no digital key pools are &le; 3 keys.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="tv-thead">
+                            <tr>
+                                <th>Product</th>
+                                <th>Type</th>
+                                <th class="text-center">Remaining</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.LowStockProducts)
+                            {
+                                bool isKey = item.ProductType == ProductType.DigitalKey;
+                                int remaining = item.AvailableStock ?? 0;
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold small">@item.Name</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                            <code>@item.SKU</code> &middot; @item.CategoryName
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill @(isKey ? "tv-badge-soft-success" : "tv-badge-soft-primary")">
+                                            @(isKey ? "Key Pool" : "Physical")
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill tabular-nums @(remaining == 0 ? "tv-badge-soft-danger" : "tv-badge-soft-warning")">
+                                            @remaining @(isKey ? "key(s)" : "unit(s)")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        @if (isKey)
+                                        {
+                                            <a asp-controller="AdminDigitalKeys" asp-action="Index"
+                                               asp-route-productId="@item.ProductId"
+                                               class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                                @(isManagerOrAdmin ? "Restock Keys" : "View Pool")
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="AdminProducts" asp-action="UpdateStock" asp-route-id="@item.ProductId"
+                                                  method="post" class="d-inline-flex align-items-center gap-1">
+                                                <input type="hidden" name="returnUrl" value="/AdminDashboard" />
+                                                <input type="number" name="stockQuantity" value="@remaining" min="0" max="100000"
+                                                       class="form-control form-control-sm text-center" style="width: 68px;" />
+                                                <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2">Save</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Recent Orders Queue -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header tv-card-header-dark d-flex justify-content-between align-items-center">
+                <span class="fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-receipt text-primary"></i>
+                    <span>Recent Orders</span>
+                </span>
+                <a asp-controller="AdminOrders" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    View All &rarr;
+                </a>
+            </div>
+
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <div class="card-body text-center py-5">
+                    <p class="text-muted small mb-0">No orders have been placed yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="tv-thead">
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                string statusBadge = order.Status switch
+                                {
+                                    OrderStatus.Completed => "tv-badge-soft-success",
+                                    OrderStatus.Delivered => "tv-badge-soft-success",
+                                    OrderStatus.PartiallyFulfilled => "tv-badge-soft-info",
+                                    OrderStatus.Shipped => "tv-badge-soft-primary",
+                                    OrderStatus.Cancelled => "tv-badge-soft-danger",
+                                    _ => "tv-badge-soft-warning"
+                                };
+                                <tr>
+                                    <td>
+                                        <a asp-controller="AdminOrders" asp-action="Details"
+                                           asp-route-id="@order.OrderId"
+                                           class="fw-semibold font-monospace small text-decoration-none">
+                                            @order.OrderNumber
+                                        </a>
+                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                            @order.OrderDate.ToLocalTime().ToString("dd MMM, hh:mm tt")
+                                        </div>
+                                    </td>
+                                    <td class="small">
+                                        <div class="fw-medium">@order.CustomerName</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                            @(order.ContainsPhysicalItems && order.ContainsDigitalItems ? "Hybrid"
+                                              : order.ContainsPhysicalItems ? "Physical" : "Digital-Only")
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill @statusBadge">@order.Status</span>
+                                    </td>
+                                    <td class="text-end fw-semibold small text-nowrap tabular-nums">
+                                        BDT @order.TotalAmount.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
