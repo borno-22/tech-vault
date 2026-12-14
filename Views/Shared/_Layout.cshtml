@@ -1,0 +1,362 @@
+﻿@{
+    var themeCookie = Context.Request.Cookies["TechVault.Theme"];
+    bool isDark = themeCookie == "dark";
+    string currentUrl = Context.Request.Path + Context.Request.QueryString;
+    bool isAuth = User.Identity?.IsAuthenticated == true;
+    bool isAdminOrStaff = isAuth && RoleHelper.IsOperationsTeam(User);
+    string teamRoleLabel = RoleHelper.GetPrimaryRoleName(User);
+    string consoleLabel = teamRoleLabel switch
+    {
+        "Admin" => "Admin Console",
+        "Manager" => "Manager Console",
+        _ => "Staff Portal"
+    };
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="@(isDark ? "dark" : "light")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechVault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(isDark ? "theme-dark" : "theme-light")">
+
+<header class="gz-header-wrap">
+    <!-- Top Utility Bar -->
+    <div class="gz-topbar d-none d-md-block">
+        <div class="container-xxl gz-topbar-inner">
+            <div>
+                <i class="bi bi-cpu me-1"></i> Welcome to Worldwide TechVault Store — Hardware &amp; Instant Digital Keys
+            </div>
+            <div class="gz-topbar-links">
+                <a asp-controller="Catalog" asp-action="Hardware"><i class="bi bi-box-seam"></i> Tracked Shipping</a>
+                <a asp-controller="Catalog" asp-action="Digital"><i class="bi bi-lightning-charge"></i> Instant Keys</a>
+                @if (isAuth)
+                {
+                    <a asp-controller="Account" asp-action="Orders"><i class="bi bi-receipt"></i> My Orders</a>
+                    <a asp-controller="Account" asp-action="DigitalLibrary"><i class="bi bi-key"></i> Digital Vault</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login"><i class="bi bi-person"></i> My Account</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Brand + Wide Search + Utility Actions -->
+    <div class="gz-navbar-main">
+        <div class="container-xxl gz-navbar-row">
+            <a class="gz-brand" asp-controller="Home" asp-action="Index">
+                <span>TechVault<span class="gz-brand-dot">.</span></span>
+            </a>
+
+            <form id="gzHeaderSearchForm"
+                  asp-controller="Catalog"
+                  asp-action="Index"
+                  method="get"
+                  class="gz-search-bar d-none d-lg-flex">
+                @{
+                    var activeQueryType = Context.Request.Query["productType"].ToString();
+                }
+                <select id="gzHeaderCatSelect" name="productType" class="gz-search-cat-select" aria-label="Filter by product type">
+                    <option value="" selected="@(string.IsNullOrEmpty(activeQueryType))">All Categories</option>
+                    <option value="Physical" selected="@(activeQueryType == "Physical")">Hardware</option>
+                    <option value="DigitalKey" selected="@(activeQueryType == "DigitalKey")">License Keys</option>
+                    <option value="DigitalDownload" selected="@(activeQueryType == "DigitalDownload")">Downloads</option>
+                </select>
+                <input type="search"
+                       name="keyword"
+                       class="gz-search-input"
+                       value="@Context.Request.Query["keyword"]"
+                       placeholder="Search CPUs, GPUs, SSDs, License Keys..."
+                       aria-label="Search products" />
+                <button type="submit" class="gz-search-submit" aria-label="Search">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+
+            <div class="gz-header-actions">
+                <!-- Persistent Theme Toggle -->
+                <form asp-controller="Home" asp-action="ToggleTheme" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                    <button type="submit"
+                            class="gz-icon-btn"
+                            title="@(isDark ? "Switch to Gizmos Light Theme" : "Switch to Gizmos Dark Theme")"
+                            aria-label="Toggle Theme">
+                        <i class="bi @(isDark ? "bi-sun-fill text-warning" : "bi-moon-stars")"></i>
+                    </button>
+                </form>
+
+                <!-- Wishlist -->
+                <a asp-controller="Account" asp-action="Wishlist" class="gz-icon-btn d-none d-sm-inline-flex" title="Wishlist">
+                    <i class="bi bi-heart"></i>
+                </a>
+
+                <!-- Account Menu -->
+                @if (isAuth)
+                {
+                    <div class="dropdown">
+                        <button class="gz-icon-btn dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="@User.Identity?.Name">
+                            <i class="bi bi-person-check"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="small fw-bold">@User.Identity?.Name</div>
+                                <div class="text-muted" style="font-size: 0.72rem;">Verified TechVault Member</div>
+                            </li>
+                            <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="DigitalLibrary"><i class="bi bi-key me-2"></i>Digital Vault</a></li>
+                            <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="Orders"><i class="bi bi-receipt me-2"></i>Order History</a></li>
+                            <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="Wishlist"><i class="bi bi-heart me-2"></i>Saved Wishlist</a></li>
+                            @if (isAdminOrStaff)
+                            {
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item py-2 fw-semibold text-primary" asp-controller="AdminDashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>@consoleLabel</a></li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item py-2 text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="gz-icon-btn" title="Sign In">
+                        <i class="bi bi-person"></i>
+                    </a>
+                }
+
+                <!-- Cart Summary ViewComponent -->
+                @await Component.InvokeAsync("CartSummary")
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Strip: Cobalt "Shop By Categories" Mega-Dropdown + Links -->
+    <div class="gz-subnav">
+        <div class="container-xxl gz-subnav-inner">
+            <div class="gz-subnav-left">
+                <div class="dropdown">
+                    <button class="gz-browse-btn dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside"
+                            aria-expanded="false">
+                        <i class="bi bi-list fs-5"></i>
+                        <span>Shop By Categories</span>
+                    </button>
+                    <div class="dropdown-menu gz-mega-dropdown shadow">
+                        <div class="row g-4">
+                            <div class="col-12 col-md-6">
+                                <div class="gz-mega-heading"><i class="bi bi-pc-display me-1"></i> Physical Hardware</div>
+                                @await Component.InvokeAsync("CategoryNav", new { isDigital = false })
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="gz-mega-heading"><i class="bi bi-cloud-arrow-down me-1"></i> Digital Keys &amp; Software</div>
+                                @await Component.InvokeAsync("CategoryNav", new { isDigital = true })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="gz-nav-links d-none d-md-flex">
+                    <li>
+                        <a asp-controller="Home" asp-action="Index" class="gz-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")">Home</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Catalog" asp-action="Index" class="gz-nav-link @(currentController == "Catalog" && currentAction == "Index" ? "active" : "")">Catalog</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Catalog" asp-action="Hardware" class="gz-nav-link @(currentController == "Catalog" && currentAction == "Hardware" ? "active" : "")">Hardware</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Catalog" asp-action="Digital" class="gz-nav-link @(currentController == "Catalog" && currentAction == "Digital" ? "active" : "")">Digital Keys</a>
+                    </li>
+                    @if (isAuth)
+                    {
+                        <li>
+                            <a asp-controller="Account" asp-action="DigitalLibrary" class="gz-nav-link @(currentController == "Account" && currentAction == "DigitalLibrary" ? "active" : "")">Digital Vault</a>
+                        </li>
+                    }
+                    @if (isAdminOrStaff)
+                    {
+                        <li>
+                            <a asp-controller="AdminDashboard" asp-action="Index" class="gz-nav-link @(currentController.StartsWith("Admin") ? "active" : "")">@teamRoleLabel Portal</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <a asp-controller="Catalog" asp-action="Index" asp-route-sortBy="price_asc" class="gz-weekly-link d-none d-sm-inline-flex">
+                    Weekly Deals <i class="bi bi-chevron-right small"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Search Strip -->
+    <div class="d-lg-none border-top px-3 py-2">
+        <form asp-controller="Catalog" asp-action="Search" method="get" class="gz-search-bar w-100">
+            <input type="search"
+                   name="keyword"
+                   class="gz-search-input"
+                   value="@Context.Request.Query["keyword"]"
+                   placeholder="Search TechVault..." />
+            <button type="submit" class="gz-search-submit"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+</header>
+
+<main role="main" class="pb-4">
+    <partial name="_ToastAlerts" />
+    @if (IsSectionDefined("PageActions") || currentController.StartsWith("Admin"))
+    {
+        <div class="container-xxl pt-4 pb-2">
+            @await RenderSectionAsync("PageActions", required: false)
+            @RenderBody()
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+</main>
+
+<!-- Gizmos Dark Newsletter + 4-Column Footer -->
+<footer class="gz-footer">
+    <div class="gz-newsletter-band">
+        <div class="container-xxl">
+            <div class="row align-items-center g-4">
+                <div class="col-12 col-lg-3">
+                    <h5 class="text-white fw-bold mb-0">Sign up to Newsletter</h5>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <form id="gzNewsletterForm" class="gz-newsletter-form">
+                        <input type="email" class="gz-newsletter-input" placeholder="Your Email Address:" required />
+                        <button type="submit" class="gz-newsletter-btn" aria-label="Subscribe">
+                            <i class="bi bi-envelope"></i>
+                        </button>
+                    </form>
+                    <div id="gzNewsletterFeedback" class="small text-info mt-1 d-none"></div>
+                </div>
+                <div class="col-12 col-lg-4 d-flex align-items-center justify-content-lg-end gap-3">
+                    <span class="small fw-semibold text-white">Follow us on:</span>
+                    <div class="d-flex gap-3 fs-6">
+                        <a href="#top" class="text-secondary" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                        <a href="#top" class="text-secondary" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                        <a href="#top" class="text-secondary" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#top" class="text-secondary" aria-label="Discord"><i class="bi bi-discord"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gz-footer-main">
+        <div class="container-xxl">
+            <div class="row g-4">
+                <div class="col-6 col-md-3">
+                    <div class="gz-footer-heading">Policies &amp; Security</div>
+                    <ul class="gz-footer-links">
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Terms of Service</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Hardware">Hardware Warranty</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Digital">License Verification</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="gz-footer-heading">Shop Categories</div>
+                    <ul class="gz-footer-links">
+                        <li><a asp-controller="Catalog" asp-action="Hardware">Physical Hardware</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Digital">Digital License Keys</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Index" asp-route-productType="DigitalDownload">Software Downloads</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Index">Full Tech Catalog</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="gz-footer-heading">Quick Links</div>
+                    <ul class="gz-footer-links">
+                        <li><a asp-controller="Cart" asp-action="Index">Shopping Cart</a></li>
+                        <li><a asp-controller="Account" asp-action="Wishlist">Saved Wishlist</a></li>
+                        <li><a asp-controller="Account" asp-action="DigitalLibrary">Digital Key Vault</a></li>
+                        <li><a asp-controller="Account" asp-action="Orders">Order Tracking</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="gz-footer-heading">Customer Care</div>
+                    <ul class="gz-footer-links">
+                        <li><a asp-controller="Account" asp-action="Login">My Account</a></li>
+                        <li><a asp-controller="Account" asp-action="Register">Create Account</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Shipping &amp; Fulfillment</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Support Center</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gz-footer-trust">
+        <div class="container-xxl">
+            <div class="row align-items-center g-3">
+                <div class="col-6 col-lg-3">
+                    <span class="fs-4 fw-extrabold text-white" style="letter-spacing: -0.04em;">
+                        TechVault<span class="text-primary">.</span>
+                    </span>
+                </div>
+                <div class="col-6 col-lg-3 small text-white fw-semibold">
+                    <i class="bi bi-headset me-2 text-primary"></i>+1 (800) 555-0199
+                </div>
+                <div class="col-6 col-lg-3 small text-white fw-semibold">
+                    <i class="bi bi-truck me-2 text-primary"></i>Tracked Express Shipping
+                </div>
+                <div class="col-6 col-lg-3 small text-white fw-semibold">
+                    <i class="bi bi-lightning-charge me-2 text-primary"></i>Instant Key Dispatch
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gz-footer-bottom">
+        <div class="container-xxl d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <div>&copy; @DateTime.UtcNow.Year TECHVAULT HARDWARE &amp; DIGITAL STORE. ALL RIGHTS RESERVED.</div>
+            <div class="d-flex gap-2">
+                <span class="gz-pay-badge">VISA</span>
+                <span class="gz-pay-badge">MASTERCARD</span>
+                <span class="gz-pay-badge">AMEX</span>
+                <span class="gz-pay-badge">PAYPAL</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<button type="button" id="gzScrollTopBtn" class="gz-scroll-top" aria-label="Scroll to top">
+    <i class="bi bi-chevron-up"></i>
+</button>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

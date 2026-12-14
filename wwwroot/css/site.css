@@ -1,0 +1,1740 @@
+/* ============================================================================
+   TechVault — Gizmos Electronics Storefront Design System
+   Light Mode: Crisp Gizmos White/Cobalt UI (Home 4 & Home 10 inspired)
+   Dark Mode: Matte Black & Charcoal Studio UI (Home 5 Dark inspired)
+   ============================================================================ */
+
+:root {
+  --gz-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --gz-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Light Mode Palette */
+  --gz-bg: #ffffff;
+  --gz-surface-alt: #f5f6f8;
+  --gz-surface-card: #ffffff;
+  --gz-surface-elevated: #f8f9fb;
+  --gz-surface-media: #f7f8fa;
+  --gz-border: #eaecef;
+  --gz-border-strong: #d4d9e2;
+
+  --gz-text: #111114;
+  --gz-text-secondary: #525866;
+  --gz-text-muted: #8a909c;
+
+  /* Brand Accents (Gizmos Cobalt + Amber + Cyan) */
+  --gz-primary: #245cf4;
+  --gz-primary-hover: #1948cf;
+  --gz-primary-soft: rgba(36, 92, 244, 0.08);
+  --gz-orange: #f97316;
+  --gz-cyan: #0ea5e9;
+  --gz-emerald: #10b981;
+  --gz-danger: #ef4444;
+  --gz-sold-bg: #141416;
+  --gz-sold-ink: #ffffff;
+
+  /* Footer (Always Sleek Charcoal Dark as in Gizmos Light & Dark) */
+  --gz-footer-bg: #131316;
+  --gz-footer-border: #242429;
+  --gz-footer-text: #a1a1aa;
+  --gz-footer-heading: #ffffff;
+
+  /* Shadows & Radii */
+  --gz-radius-xs: 4px;
+  --gz-radius-sm: 6px;
+  --gz-radius-md: 8px;
+  --gz-radius-lg: 12px;
+  --gz-shadow-sm: 0 2px 8px rgba(17, 17, 20, 0.04);
+  --gz-shadow-md: 0 12px 30px rgba(17, 17, 20, 0.07);
+  --gz-shadow-lg: 0 20px 48px rgba(17, 17, 20, 0.11);
+
+  /* Compat aliases for any shared components */
+  --tv-bg: var(--gz-bg);
+  --tv-surface: var(--gz-surface-card);
+  --tv-border: var(--gz-border);
+  --tv-text: var(--gz-text);
+  --tv-muted: var(--gz-text-muted);
+  --tv-accent: var(--gz-primary);
+}
+
+/* Dark Mode — Gizmos Home 5 Exact Palette */
+html[data-bs-theme="dark"],
+body.theme-dark {
+  --gz-bg: #000000;
+  --gz-surface-alt: #0b0b0c;
+  --gz-surface-card: #141416;
+  --gz-surface-elevated: #1a1a1e;
+  --gz-surface-media: #141416;
+  --gz-border: #232327;
+  --gz-border-strong: #34343b;
+
+  --gz-text: #ffffff;
+  --gz-text-secondary: #a1a1aa;
+  --gz-text-muted: #71717a;
+
+  --gz-primary: #245cf4;
+  --gz-primary-hover: #3b6ef6;
+  --gz-primary-soft: rgba(36, 92, 244, 0.16);
+  --gz-sold-bg: #ffffff;
+  --gz-sold-ink: #000000;
+
+  --gz-footer-bg: #0c0c0e;
+  --gz-footer-border: #1e1e22;
+  --gz-footer-text: #8c8c96;
+  --gz-footer-heading: #ffffff;
+
+  --gz-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --gz-shadow-md: 0 16px 36px rgba(0, 0, 0, 0.65);
+  --gz-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------------- Base & Typography ---------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--gz-font);
+  background-color: var(--gz-bg);
+  color: var(--gz-text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+a {
+  color: var(--gz-primary);
+  text-decoration: none;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+a:hover {
+  color: var(--gz-primary-hover);
+}
+
+.font-mono,
+code.gz-sku {
+  font-family: var(--gz-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.container-xxl, .container {
+  max-width: 1360px;
+}
+
+/* ---------------- Dark Mode Bootstrap 5.1 Overrides ---------------- */
+body.theme-dark .bg-white,
+body.theme-dark .bg-light {
+  background-color: var(--gz-surface-card) !important;
+  color: var(--gz-text) !important;
+}
+
+body.theme-dark .text-dark {
+  color: var(--gz-text) !important;
+}
+
+body.theme-dark .text-muted {
+  color: var(--gz-text-muted) !important;
+}
+
+body.theme-dark .border,
+body.theme-dark .border-top,
+body.theme-dark .border-bottom,
+body.theme-dark .border-start,
+body.theme-dark .border-end {
+  border-color: var(--gz-border) !important;
+}
+
+body.theme-dark .card {
+  background-color: var(--gz-surface-card);
+  border-color: var(--gz-border);
+  color: var(--gz-text);
+}
+
+body.theme-dark .card-header,
+body.theme-dark .card-footer {
+  background-color: var(--gz-surface-elevated);
+  border-color: var(--gz-border);
+}
+
+body.theme-dark .table {
+  color: var(--gz-text);
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+  border-color: var(--gz-border);
+}
+
+body.theme-dark .table > :not(caption) > * > * {
+  border-bottom-color: var(--gz-border);
+  color: var(--gz-text);
+}
+
+body.theme-dark .table-light th {
+  background-color: var(--gz-surface-elevated) !important;
+  color: var(--gz-text-secondary) !important;
+}
+
+body.theme-dark .form-control,
+body.theme-dark .form-select,
+body.theme-dark .input-group-text {
+  background-color: var(--gz-surface-elevated);
+  border-color: var(--gz-border);
+  color: var(--gz-text);
+}
+
+body.theme-dark .form-control::placeholder {
+  color: var(--gz-text-muted);
+}
+
+body.theme-dark .form-control:focus,
+body.theme-dark .form-select:focus {
+  background-color: var(--gz-surface-elevated);
+  border-color: var(--gz-primary);
+  color: var(--gz-text);
+  box-shadow: 0 0 0 0.2rem rgba(36, 92, 244, 0.22);
+}
+
+body.theme-dark .dropdown-menu {
+  background-color: var(--gz-surface-card);
+  border-color: var(--gz-border);
+  color: var(--gz-text);
+  box-shadow: var(--gz-shadow-lg);
+}
+
+body.theme-dark .dropdown-item {
+  color: var(--gz-text-secondary);
+}
+
+body.theme-dark .dropdown-item:hover,
+body.theme-dark .dropdown-item:focus {
+  background-color: var(--gz-surface-elevated);
+  color: var(--gz-text);
+}
+
+body.theme-dark .dropdown-divider {
+  border-color: var(--gz-border);
+}
+
+body.theme-dark .list-group-item {
+  background-color: var(--gz-surface-card);
+  border-color: var(--gz-border);
+  color: var(--gz-text);
+}
+
+body.theme-dark .page-link {
+  background-color: var(--gz-surface-card);
+  border-color: var(--gz-border);
+  color: var(--gz-text-secondary);
+}
+
+body.theme-dark .page-item.active .page-link {
+  background-color: var(--gz-primary);
+  border-color: var(--gz-primary);
+  color: #ffffff;
+}
+
+body.theme-dark .modal-content {
+  background-color: var(--gz-surface-card);
+  border-color: var(--gz-border);
+  color: var(--gz-text);
+}
+
+body.theme-dark .btn-outline-secondary {
+  color: var(--gz-text-secondary);
+  border-color: var(--gz-border-strong);
+}
+
+body.theme-dark .btn-outline-secondary:hover {
+  background-color: var(--gz-surface-elevated);
+  color: var(--gz-text);
+  border-color: var(--gz-text-muted);
+}
+
+body.theme-dark .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ---------------- Gizmos Header System ---------------- */
+.gz-header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background-color: var(--gz-bg);
+  border-bottom: 1px solid var(--gz-border);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.gz-header-wrap.is-scrolled {
+  box-shadow: var(--gz-shadow-md);
+}
+
+/* Top Utility Bar */
+.gz-topbar {
+  background-color: var(--gz-bg);
+  border-bottom: 1px solid var(--gz-border);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gz-text-muted);
+  font-weight: 600;
+}
+
+body.theme-dark .gz-topbar {
+  background-color: #060607;
+}
+
+.gz-topbar-inner {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gz-topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.gz-topbar-links a {
+  color: var(--gz-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gz-topbar-links a:hover {
+  color: var(--gz-text);
+}
+
+/* Main Header Row */
+.gz-navbar-main {
+  padding: 0.85rem 0;
+  background-color: var(--gz-bg);
+}
+
+.gz-navbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.gz-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--gz-text);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.gz-brand:hover {
+  color: var(--gz-text);
+}
+
+.gz-brand-dot {
+  color: var(--gz-primary);
+}
+
+/* Gizmos Wide Search Bar with Category Selector */
+.gz-search-bar {
+  flex: 1 1 auto;
+  max-width: 580px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--gz-border-strong);
+  border-radius: var(--gz-radius-sm);
+  background-color: var(--gz-surface-card);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gz-search-bar:focus-within {
+  border-color: var(--gz-primary);
+  box-shadow: 0 0 0 3px var(--gz-primary-soft);
+}
+
+.gz-search-cat-select {
+  border: 0;
+  border-right: 1px solid var(--gz-border);
+  background: transparent;
+  color: var(--gz-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.6rem 0.85rem;
+  outline: none;
+  cursor: pointer;
+  max-width: 155px;
+}
+
+body.theme-dark .gz-search-cat-select option {
+  background-color: var(--gz-surface-card);
+  color: var(--gz-text);
+}
+
+.gz-search-input {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  color: var(--gz-text);
+  font-size: 0.85rem;
+  padding: 0.6rem 0.9rem;
+  outline: none;
+  min-width: 0;
+}
+
+.gz-search-input::placeholder {
+  color: var(--gz-text-muted);
+}
+
+.gz-search-submit {
+  border: 0;
+  background: transparent;
+  color: var(--gz-text);
+  padding: 0.6rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.gz-search-submit:hover {
+  color: var(--gz-primary);
+}
+
+/* Right Header Utility Icons */
+.gz-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.gz-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--gz-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gz-text);
+  font-size: 1.05rem;
+  position: relative;
+  cursor: pointer;
+}
+
+.gz-icon-btn:hover {
+  background-color: var(--gz-surface-alt);
+  color: var(--gz-primary);
+}
+
+.gz-cart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--gz-radius-sm);
+  color: var(--gz-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.gz-cart-pill:hover {
+  background-color: var(--gz-surface-alt);
+  color: var(--gz-primary);
+}
+
+.gz-cart-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.15rem;
+}
+
+.gz-cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--gz-orange);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Primary Navigation Sub-bar (Shop By Categories + Nav Links) */
+.gz-subnav {
+  background-color: var(--gz-bg);
+  border-top: 1px solid var(--gz-border);
+}
+
+body.theme-dark .gz-subnav {
+  background-color: #070708;
+}
+
+.gz-subnav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  gap: 1rem;
+}
+
+.gz-subnav-left {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.gz-browse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background-color: var(--gz-primary);
+  color: #ffffff !important;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 0 1.25rem;
+  height: 46px;
+  border: 0;
+  cursor: pointer;
+}
+
+.gz-browse-btn:hover {
+  background-color: var(--gz-primary-hover);
+}
+
+.gz-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gz-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--gz-text);
+  border-radius: var(--gz-radius-xs);
+}
+
+.gz-nav-link:hover,
+.gz-nav-link.active {
+  color: var(--gz-primary);
+}
+
+.gz-weekly-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gz-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gz-weekly-link:hover {
+  color: var(--gz-primary);
+}
+
+/* Mega Dropdown Menu */
+.gz-mega-dropdown {
+  min-width: 600px;
+  padding: 1.25rem;
+  border-radius: var(--gz-radius-md);
+  border: 1px solid var(--gz-border);
+}
+
+.gz-mega-heading {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gz-primary);
+  margin-bottom: 0.55rem;
+}
+
+/* ---------------- Gizmos Category Icon Strip ---------------- */
+.gz-cat-strip-wrap {
+  border-bottom: 1px solid var(--gz-border);
+  background-color: var(--gz-bg);
+}
+
+body.theme-dark .gz-cat-strip-wrap {
+  background-color: #0b0b0d;
+  border-color: var(--gz-border);
+}
+
+.gz-cat-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.9rem 0;
+}
+
+.gz-cat-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.gz-cat-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--gz-radius-sm);
+  color: var(--gz-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gz-cat-strip-item i {
+  font-size: 1.05rem;
+  color: var(--gz-text-muted);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.gz-cat-strip-item:hover,
+.gz-cat-strip-item.active {
+  color: var(--gz-text);
+  background-color: var(--gz-surface-alt);
+}
+
+.gz-cat-strip-item:hover i,
+.gz-cat-strip-item.active i {
+  color: var(--gz-primary);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Gizmos Buttons ---------------- */
+.btn-gz-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--gz-primary);
+  color: #ffffff !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.72rem 1.35rem;
+  border-radius: var(--gz-radius-xs);
+  border: 1px solid var(--gz-primary);
+  cursor: pointer;
+}
+
+.btn-gz-primary:hover {
+  background-color: var(--gz-primary-hover);
+  border-color: var(--gz-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-gz-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--gz-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.72rem 1.35rem;
+  border-radius: var(--gz-radius-xs);
+  border: 1px solid var(--gz-border-strong);
+}
+
+.btn-gz-outline:hover {
+  border-color: var(--gz-primary);
+  color: var(--gz-primary);
+}
+
+.gz-text-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gz-text);
+}
+
+.gz-text-cta:hover {
+  color: var(--gz-primary);
+  gap: 0.55rem;
+}
+
+/* Override Bootstrap .btn-primary to match Gizmos Cobalt */
+.btn-primary {
+  background-color: var(--gz-primary);
+  border-color: var(--gz-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--gz-primary-hover);
+  border-color: var(--gz-primary-hover);
+}
+
+/* ---------------- Gizmos Product Card (.gz-product-card) ---------------- */
+.gz-product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--gz-surface-card);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  padding: 1.05rem;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gz-product-card:hover {
+  border-color: var(--gz-border-strong);
+  box-shadow: var(--gz-shadow-md);
+  transform: translateY(-2px);
+}
+
+body.theme-dark .gz-product-card:hover {
+  border-color: #36363e;
+}
+
+.gz-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.gz-card-cat {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--gz-text-muted);
+  line-height: 1.3;
+}
+
+.gz-card-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.gz-card-tool-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--gz-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.gz-card-tool-btn:hover {
+  color: var(--gz-primary);
+  background-color: var(--gz-surface-alt);
+}
+
+.gz-card-tool-btn.is-danger:hover {
+  color: var(--gz-danger);
+}
+
+.gz-card-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 178px;
+  margin: 0.25rem 0 0.85rem;
+  padding: 0.75rem;
+  border-radius: var(--gz-radius-xs);
+  overflow: hidden;
+}
+
+.gz-card-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gz-product-card:hover .gz-card-media img {
+  transform: scale(1.05);
+}
+
+/* Status Pill Badges (Gizmos NEW = orange, SALE = cyan/blue, SOLD = contrast) */
+.gz-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 20px;
+  margin-bottom: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.gz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.48rem;
+  border-radius: 3px;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.gz-badge-new {
+  background-color: var(--gz-orange);
+  color: #ffffff;
+}
+
+.gz-badge-sale {
+  background-color: var(--gz-cyan);
+  color: #ffffff;
+}
+
+.gz-badge-sold {
+  background-color: var(--gz-sold-bg);
+  color: var(--gz-sold-ink);
+}
+
+.gz-badge-digital {
+  background-color: var(--gz-primary-soft);
+  color: var(--gz-primary);
+}
+
+.gz-card-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--gz-text);
+  margin: 0 0 0.55rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.4em;
+}
+
+.gz-card-title:hover {
+  color: var(--gz-primary);
+}
+
+.gz-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.gz-price-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.gz-price-now {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gz-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.gz-price-old {
+  font-size: 0.78rem;
+  color: var(--gz-text-muted);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.gz-card-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--gz-radius-xs);
+  border: 1px solid var(--gz-border);
+  background-color: var(--gz-surface-alt);
+  color: var(--gz-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.gz-card-add-btn:hover:not(:disabled) {
+  background-color: var(--gz-primary);
+  border-color: var(--gz-primary);
+  color: #ffffff;
+}
+
+.gz-card-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Featured Large Hero Product Card (Gizmos 10 center tall tile) */
+.gz-product-card.is-hero-tile .gz-card-media {
+  height: 320px;
+}
+
+.gz-product-card.is-hero-tile .gz-card-title {
+  font-size: 1rem;
+}
+
+/* ---------------- Compact Horizontal Product Row (3-Col Bottom Lists) ---------------- */
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+.gz-compact-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--gz-border);
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.gz-compact-item:last-child {
+  border-bottom: 0;
+}
+
+.gz-compact-info {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gz-compact-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--gz-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.gz-compact-item:hover .gz-compact-title {
+  color: var(--gz-primary);
+}
+
+.gz-compact-thumb {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--gz-radius-xs);
+  border: 1px solid var(--gz-border);
+  background-color: var(--gz-surface-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  flex-shrink: 0;
+}
+
+.gz-compact-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ---------------- Gizmos Section Headings & Grids ---------------- */
+.gz-section {
+  padding: 2.5rem 0;
+}
+
+.gz-section-sm {
+  padding: 1.5rem 0;
+}
+
+.gz-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.gz-section-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--gz-text);
+  margin: 0;
+}
+
+.gz-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.gz-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gz-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.gz-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.gz-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 1199.98px) {
+  .gz-grid-5, .gz-grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gz-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .gz-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .gz-grid-5, .gz-grid-6, .gz-grid-4, .gz-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gz-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .gz-grid-5, .gz-grid-6, .gz-grid-4, .gz-grid-3, .gz-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------- Gizmos Light Hero & Promo Banners ---------------- */
+.gz-hero-light-grid {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 1.15rem;
+}
+
+.gz-hero-stage {
+  position: relative;
+  border-radius: var(--gz-radius-md);
+  overflow: hidden;
+  min-height: 410px;
+  display: flex;
+  align-items: center;
+}
+
+/* Light Mode Hero Stage (clean warm-amber / crisp tech studio gradient) */
+.gz-hero-stage-light {
+  background: linear-gradient(125deg, #f59e0b 0%, #fbbf24 55%, #f3f4f6 100%);
+  color: #111114;
+}
+
+.gz-hero-stage-light.is-slide-alt {
+  background: linear-gradient(125deg, #eef2ff 0%, #dbeafe 55%, #eff6ff 100%);
+}
+
+/* Dark Mode Hero Stage (Gizmos Home 5 Matte Dark Spotlight) */
+.gz-hero-stage-dark {
+  background: radial-gradient(circle at 68% 48%, rgba(255, 255, 255, 0.08) 0%, rgba(20, 20, 24, 0.96) 52%, #070709 100%);
+  border: 1px solid var(--gz-border);
+  min-height: 470px;
+  border-radius: var(--gz-radius-sm);
+}
+
+.gz-carousel-slide {
+  display: none;
+  width: 100%;
+  padding: 2.75rem 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  animation: gzFadeIn 0.4s ease;
+}
+
+.gz-carousel-slide.is-active {
+  display: flex;
+}
+
+@keyframes gzFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gz-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(17, 17, 20, 0.35);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.gz-carousel-arrow:hover {
+  background: var(--gz-primary);
+  border-color: var(--gz-primary);
+}
+
+.gz-carousel-arrow.prev { left: 1rem; }
+.gz-carousel-arrow.next { right: 1rem; }
+
+.gz-carousel-dots {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 3.5rem;
+  display: flex;
+  gap: 0.45rem;
+  z-index: 3;
+}
+
+.gz-carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.gz-carousel-dot.is-active {
+  width: 22px;
+  background: #ffffff;
+}
+
+/* Cobalt Side Banner in Light Hero */
+.gz-hero-side-cobalt {
+  background: linear-gradient(155deg, #245cf4 0%, #163ec2 100%);
+  color: #ffffff;
+  border-radius: var(--gz-radius-md);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.gz-hero-side-cobalt img {
+  max-height: 210px;
+  object-fit: contain;
+  margin-top: auto;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.35));
+}
+
+/* Promo Cards (2-col, 3-col, 4-col) */
+.gz-promo-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1.25rem 1.35rem;
+  background-color: var(--gz-surface-alt);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  min-height: 124px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+body.theme-dark .gz-promo-mini {
+  background: linear-gradient(135deg, #151518 0%, #101013 100%);
+}
+
+.gz-promo-mini:hover {
+  border-color: var(--gz-primary);
+  transform: translateY(-2px);
+}
+
+.gz-promo-mini img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.gz-promo-banner-lg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 2rem 2.25rem;
+  border-radius: var(--gz-radius-sm);
+  border: 1px solid var(--gz-border);
+  background-color: var(--gz-surface-card);
+  min-height: 210px;
+  overflow: hidden;
+}
+
+body.theme-dark .gz-promo-banner-lg {
+  background: radial-gradient(circle at 75% 50%, rgba(255, 255, 255, 0.06), #111114 70%);
+}
+
+.gz-wide-showcase {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 2rem;
+  padding: 2.5rem 3rem;
+  border-radius: var(--gz-radius-md);
+  border: 1px solid var(--gz-border);
+  background: linear-gradient(120deg, #f6f7f9 0%, #eceff4 100%);
+}
+
+body.theme-dark .gz-wide-showcase {
+  background: radial-gradient(circle at 65% 45%, rgba(36, 92, 244, 0.14), #0c0c0f 65%);
+}
+
+/* Bento Top Rated Split (Left 2 cards, Tall Amber/Cobalt Center Banner, Right 2 cards) */
+.gz-bento-top-rated {
+  display: grid;
+  grid-template-columns: 2fr 1.25fr 2fr;
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+.gz-bento-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.gz-bento-center-promo {
+  border-radius: var(--gz-radius-sm);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  background: linear-gradient(170deg, #f59e0b 0%, #fbbf24 100%);
+  color: #111114;
+}
+
+body.theme-dark .gz-bento-center-promo {
+  background: linear-gradient(170deg, #1d4ed8 0%, #0f172a 100%);
+  color: #ffffff;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+/* ---------------- Gizmos Trending Tabs ---------------- */
+.gz-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.gz-tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--gz-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.gz-tab-btn:hover {
+  color: var(--gz-text);
+}
+
+.gz-tab-btn.is-active {
+  background-color: var(--gz-primary);
+  color: #ffffff;
+}
+
+.gz-tab-pane {
+  display: none;
+}
+
+.gz-tab-pane.is-active {
+  display: block;
+  animation: gzFadeIn 0.3s ease;
+}
+
+/* ---------------- Brand Strip ---------------- */
+.gz-brand-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--gz-border);
+  border-bottom: 1px solid var(--gz-border);
+}
+
+.gz-brand-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  color: var(--gz-text-muted);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.gz-brand-chip:hover {
+  opacity: 1;
+  color: var(--gz-text);
+}
+
+/* ---------------- Gizmos Dark Newsletter + 4-Col Footer ---------------- */
+.gz-footer {
+  background-color: var(--gz-footer-bg);
+  color: var(--gz-footer-text);
+  margin-top: 3rem;
+}
+
+.gz-newsletter-band {
+  border-bottom: 1px solid var(--gz-footer-border);
+  padding: 2.25rem 0;
+}
+
+.gz-newsletter-form {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #3f3f46;
+  padding-bottom: 0.4rem;
+  max-width: 440px;
+  width: 100%;
+}
+
+.gz-newsletter-input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-size: 0.875rem;
+  padding: 0.35rem 0;
+  outline: none;
+}
+
+.gz-newsletter-input::placeholder {
+  color: #71717a;
+}
+
+.gz-newsletter-btn {
+  background: transparent;
+  border: 0;
+  color: #a1a1aa;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.gz-newsletter-btn:hover {
+  color: #ffffff;
+}
+
+.gz-footer-main {
+  padding: 3rem 0 2.25rem;
+  border-bottom: 1px solid var(--gz-footer-border);
+}
+
+.gz-footer-heading {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--gz-footer-heading);
+  margin-bottom: 1rem;
+}
+
+.gz-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.gz-footer-links a {
+  color: var(--gz-footer-text);
+  font-size: 0.8125rem;
+}
+
+.gz-footer-links a:hover {
+  color: #ffffff;
+}
+
+.gz-footer-trust {
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--gz-footer-border);
+}
+
+.gz-footer-bottom {
+  padding: 1.15rem 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: #71717a;
+}
+
+.gz-pay-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  background: #ffffff;
+  color: #111114;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ---------------- Inner Pages: Catalog Filters, Detail Gallery, Checkout ---------------- */
+.gz-page-banner {
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--gz-border);
+  background-color: var(--gz-surface-alt);
+}
+
+body.theme-dark .gz-page-banner {
+  background-color: #09090b;
+}
+
+.gz-sidebar-box {
+  background-color: var(--gz-surface-card);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  padding: 1.25rem;
+}
+
+.gz-detail-gallery {
+  background-color: var(--gz-surface-card);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  padding: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 430px;
+}
+
+.gz-detail-gallery img {
+  max-height: 350px;
+  width: 100%;
+  object-fit: contain;
+}
+
+.tv-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--gz-border-strong);
+  border-radius: var(--gz-radius-xs);
+  background-color: var(--gz-surface-card);
+  overflow: hidden;
+}
+
+.tv-qty-stepper button {
+  border: 0;
+  background: transparent;
+  color: var(--gz-text);
+  width: 36px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tv-qty-stepper button:hover {
+  background-color: var(--gz-surface-alt);
+  color: var(--gz-primary);
+}
+
+.tv-qty-stepper input {
+  width: 46px;
+  border: 0;
+  border-left: 1px solid var(--gz-border);
+  border-right: 1px solid var(--gz-border);
+  background: transparent;
+  color: var(--gz-text);
+  text-align: center;
+  font-weight: 700;
+  height: 40px;
+  outline: none;
+}
+
+.gz-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gz-spec-table th,
+.gz-spec-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--gz-border);
+  font-size: 0.875rem;
+}
+
+.gz-spec-table th {
+  width: 34%;
+  color: var(--gz-text-secondary);
+  font-weight: 600;
+  background-color: var(--gz-surface-alt);
+}
+
+body.theme-dark .gz-spec-table th {
+  background-color: #101013;
+}
+
+/* Admin & Account Surfaces */
+.gz-panel {
+  background-color: var(--gz-surface-card);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gz-admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.6rem;
+  background-color: var(--gz-surface-card);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+}
+
+.gz-admin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--gz-radius-xs);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gz-text-secondary);
+}
+
+.gz-admin-pill:hover {
+  background-color: var(--gz-surface-alt);
+  color: var(--gz-text);
+}
+
+.gz-admin-pill.active {
+  background-color: var(--gz-primary);
+  color: #ffffff;
+}
+
+/* Scroll-to-Top Floating Button (Gizmos Cobalt Square) */
+.gz-scroll-top {
+  position: fixed;
+  right: 1.35rem;
+  bottom: 1.5rem;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--gz-radius-xs);
+  background-color: var(--gz-primary);
+  color: #ffffff;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--gz-shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  z-index: 1020;
+  cursor: pointer;
+}
+
+.gz-scroll-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.gz-scroll-top:hover {
+  background-color: var(--gz-primary-hover);
+}
+
+/* Scroll Reveal */
+.tv-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tv-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive Tweaks */
+@media (max-width: 991.98px) {
+  .gz-hero-light-grid,
+  .gz-bento-top-rated,
+  .gz-wide-showcase {
+    grid-template-columns: 1fr;
+  }
+  .gz-brand-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gz-carousel-slide {
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem 1.5rem;
+  }
+  .gz-carousel-dots {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .gz-mega-dropdown {
+    min-width: 280px;
+  }
+}
+
+
+/* ---------------- Admin Views Compatibility Layer (Gizmos Light & Home 5 Dark) ---------------- */
+.tv-kpi-card {
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  background-color: var(--gz-surface-card);
+  box-shadow: var(--gz-shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tv-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--gz-shadow-md);
+}
+
+.tv-kpi-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tv-card-accent-primary { border-top: 3px solid var(--gz-primary) !important; }
+.tv-card-accent-success { border-top: 3px solid var(--gz-emerald) !important; }
+.tv-card-accent-warning { border-top: 3px solid var(--gz-orange) !important; }
+.tv-card-accent-danger  { border-top: 3px solid var(--gz-danger) !important; }
+.tv-card-accent-info    { border-top: 3px solid var(--gz-cyan) !important; }
+
+.tv-card-header-dark {
+  background-color: var(--gz-surface-alt) !important;
+  color: var(--gz-text) !important;
+  border-bottom: 1px solid var(--gz-border) !important;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.875rem;
+}
+
+body.theme-dark .tv-card-header-dark {
+  background-color: #18181c !important;
+}
+
+.tv-thead th {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gz-text-muted);
+  background-color: var(--gz-surface-alt);
+  border-bottom: 1px solid var(--gz-border);
+  padding: 0.75rem 0.9rem;
+}
+
+body.theme-dark .tv-thead th {
+  background-color: #161619;
+  color: var(--gz-text-secondary);
+}
+
+.tv-badge-soft-primary { background-color: rgba(36, 92, 244, 0.12); color: var(--gz-primary); font-weight: 700; }
+.tv-badge-soft-success { background-color: rgba(16, 185, 129, 0.14); color: #059669; font-weight: 700; }
+.tv-badge-soft-warning { background-color: rgba(249, 115, 22, 0.14); color: #ea580c; font-weight: 700; }
+.tv-badge-soft-danger  { background-color: rgba(239, 68, 68, 0.14); color: #dc2626; font-weight: 700; }
+.tv-badge-soft-info    { background-color: rgba(14, 165, 233, 0.14); color: #0284c7; font-weight: 700; }
+.tv-badge-soft-neutral { background-color: var(--gz-surface-alt); color: var(--gz-text-secondary); border: 1px solid var(--gz-border); font-weight: 600; }
+
+body.theme-dark .tv-badge-soft-primary { background-color: rgba(36, 92, 244, 0.22); color: #7aa2ff; }
+body.theme-dark .tv-badge-soft-success { background-color: rgba(16, 185, 129, 0.2); color: #34d399; }
+body.theme-dark .tv-badge-soft-warning { background-color: rgba(249, 115, 22, 0.2); color: #fb923c; }
+body.theme-dark .tv-badge-soft-danger  { background-color: rgba(239, 68, 68, 0.22); color: #f87171; }
+body.theme-dark .tv-badge-soft-info    { background-color: rgba(14, 165, 233, 0.2); color: #38bdf8; }
+body.theme-dark .tv-badge-soft-neutral { background-color: #1c1c21; color: #a1a1aa; border-color: #2c2c34; }
+
+.tv-alert-banner { border: 1px solid var(--gz-border); border-radius: var(--gz-radius-sm); }
+.tv-price-main { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
