@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <defs><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+  <rect x="32" y="24" width="216" height="122" rx="10" fill="#090d16" stroke="#334155" stroke-width="3"/>
+  <rect x="40" y="32" width="200" height="106" rx="6" fill="url(#scr)" opacity="0.9"/>
+  <text x="140" y="88" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">QD-OLED 240Hz</text>
+  <rect x="128" y="146" width="24" height="24" fill="#475569"/>
+  <rect x="94" y="168" width="92" height="8" rx="4" fill="#334155"/>
+</svg>

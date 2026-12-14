@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <rect x="46" y="34" width="188" height="132" rx="16" fill="#3b0764" stroke="#a855f7" stroke-width="2"/>
+  <polygon points="140,56 172,88 140,120 108,88" fill="#c084fc" stroke="#f3e8ff" stroke-width="2"/>
+  <text x="140" y="146" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#f3e8ff" text-anchor="middle">EXPANSION KEY</text>
+</svg>

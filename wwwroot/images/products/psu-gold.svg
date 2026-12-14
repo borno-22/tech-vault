@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <rect x="55" y="34" width="170" height="132" rx="12" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+  <circle cx="122" cy="100" r="46" fill="#09090b" stroke="#d97706" stroke-width="3"/>
+  <circle cx="122" cy="100" r="32" fill="none" stroke="#52525b" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="122" cy="100" r="10" fill="#f59e0b"/>
+  <rect x="180" y="54" width="32" height="92" rx="5" fill="#27272a"/>
+  <text x="196" y="96" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fbbf24" text-anchor="middle">850W</text>
+  <text x="196" y="112" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#e4e4e7" text-anchor="middle">GOLD</text>
+</svg>

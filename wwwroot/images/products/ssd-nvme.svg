@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <rect x="36" y="64" width="208" height="72" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <rect x="28" y="76" width="14" height="48" rx="2" fill="#fbbf24"/>
+  <rect x="64" y="74" width="156" height="52" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="142" y="96" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#f8fafc" text-anchor="middle">NVMe M.2 GEN4</text>
+  <text x="142" y="114" font-family="monospace" font-size="10" fill="#38bdf8" text-anchor="middle">2TB · 7450 MB/s</text>
+  <circle cx="234" cy="100" r="6" fill="#94a3b8"/>
+</svg>

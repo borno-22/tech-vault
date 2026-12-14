@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <rect x="46" y="34" width="188" height="132" rx="16" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+  <g fill="#38bdf8">
+    <rect x="110" y="58" width="26" height="26" rx="3"/><rect x="142" y="58" width="26" height="26" rx="3"/>
+    <rect x="110" y="90" width="26" height="26" rx="3"/><rect x="142" y="90" width="26" height="26" rx="3"/>
+  </g>
+  <text x="140" y="144" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#e0f2fe" text-anchor="middle">WINDOWS 11 PRO</text>
+</svg>

@@ -1,0 +1,11 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <rect x="34" y="32" width="140" height="58" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <circle cx="68" cy="61" r="20" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="110" cy="61" r="20" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="148" cy="61" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M174 55 C220 55, 225 110, 190 130" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+  <path d="M174 72 C205 72, 208 112, 178 130" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="152" cy="140" r="32" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="152" cy="140" r="18" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+  <text x="152" y="144" font-family="monospace" font-size="9" font-weight="700" fill="#38bdf8" text-anchor="middle">AIO 360</text>
+</svg>

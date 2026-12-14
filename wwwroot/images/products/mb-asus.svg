@@ -1,0 +1,15 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <rect x="55" y="14" width="170" height="172" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+  <rect x="65" y="24" width="28" height="72" rx="4" fill="#27272a" stroke="#52525b"/>
+  <rect x="105" y="34" width="54" height="54" rx="6" fill="#09090b" stroke="#a1a1aa" stroke-width="2"/>
+  <rect x="115" y="44" width="34" height="34" rx="4" fill="#27272a"/>
+  <g fill="#3f3f46">
+    <rect x="172" y="28" width="6" height="62" rx="2"/><rect x="182" y="28" width="6" height="62" rx="2"/>
+    <rect x="192" y="28" width="6" height="62" rx="2"/><rect x="202" y="28" width="6" height="62" rx="2"/>
+  </g>
+  <rect x="85" y="112" width="90" height="8" rx="2" fill="#e11d48"/>
+  <rect x="85" y="132" width="90" height="8" rx="2" fill="#52525b"/>
+  <rect x="85" y="152" width="64" height="8" rx="2" fill="#52525b"/>
+  <rect x="168" y="138" width="44" height="36" rx="6" fill="#27272a" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="190" y="160" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="#f43f5e" text-anchor="middle">ROG</text>
+</svg>

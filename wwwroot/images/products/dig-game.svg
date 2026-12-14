@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200">
+  <defs><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+  <rect x="46" y="34" width="188" height="132" rx="16" fill="url(#gbg)" stroke="#6366f1" stroke-width="2"/>
+  <path d="M92 94 h20 v-12 h12 v12 h12 v12 h-12 v12 h-12 v-12 h-20 z" fill="#38bdf8" transform="translate(-8,-6) scale(0.85)"/>
+  <circle cx="188" cy="88" r="7" fill="#f43f5e"/><circle cx="204" cy="100" r="7" fill="#22c55e"/><circle cx="172" cy="100" r="7" fill="#eab308"/><circle cx="188" cy="112" r="7" fill="#3b82f6"/>
+  <rect x="76" y="136" width="128" height="16" rx="8" fill="#312e81"/>
+  <text x="140" y="148" font-family="monospace" font-size="9" font-weight="700" fill="#c7d2fe" text-anchor="middle">INSTANT STEAM KEY</text>
+</svg>
